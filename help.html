@@ -1,0 +1,277 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="How to use TT Umpire: scoring, serve order, timers, cards, expedite and match history.">
+  <title>How to use · TT Umpire</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try { var p = JSON.parse(localStorage.getItem('ttsb.v1') || '{}').prefs || {}; if (p.theme === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  </script>
+  <style>
+    html { scroll-behavior: smooth; scroll-padding-top: 16px; }
+    .help h2 { font-size: 20px; margin: 0 0 10px; display: flex; align-items: center; gap: 10px; letter-spacing: -.01em; }
+    .help h2 .n { width: 30px; height: 30px; border-radius: 10px; display: grid; place-items: center; font-size: 14px; background: var(--accent); color: var(--accent-ink); flex: none; }
+    .help h3 { font-size: 15px; margin: 16px 0 6px; }
+    .help section { margin-top: 14px; }
+    .help p, .help li { color: var(--muted); }
+    .help p b, .help li b { color: var(--text); }
+    .help ul, .help ol { padding-left: 20px; margin: 8px 0; }
+    .help li { margin: 5px 0; }
+    .toc { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 6px; }
+    .toc a { text-decoration: none; color: var(--text); }
+    .kbd { display: inline-block; min-width: 24px; padding: 1px 7px; border-radius: 7px; border: 1px solid var(--line-2); border-bottom-width: 3px; background: var(--surface-2); color: var(--text); font: 700 12px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+    .gesture { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 4px; }
+    .gesture div { background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; padding: 12px 8px; text-align: center; font-size: 13px; color: var(--muted); }
+    .gesture div b { display: block; font-size: 22px; color: var(--text); margin-bottom: 2px; }
+    .tip { border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--accent) 9%, transparent); padding: 10px 12px; border-radius: 0 12px 12px 0; margin: 12px 0 0; color: var(--text); font-size: 14px; }
+    .cardrow { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+    .cardrow:first-child { border-top: 0; }
+    .cardrow .big-card { width: 22px; height: 31px; border-radius: 3px; flex: none; box-shadow: 0 2px 6px rgba(0,0,0,.35); }
+    .cardrow div { font-size: 14px; color: var(--muted); }
+    .cardrow div b { color: var(--text); }
+    .support { text-align: center; background:
+      radial-gradient(100% 120% at 50% 0%, rgba(255, 94, 91, .18), transparent 70%), var(--surface); }
+    .support p { margin: 6px 0 14px; }
+    .faq details { border-top: 1px solid var(--line); padding: 10px 0; }
+    .faq details:first-child { border-top: 0; }
+    .faq summary { cursor: pointer; font-weight: 650; list-style: none; }
+    .faq summary::before { content: "+ "; color: var(--accent); font-weight: 800; }
+    .faq details[open] summary::before { content: "– "; }
+    .faq p { margin: 8px 0 0; }
+    .demo-serve { display: inline-flex; align-items: center; gap: 6px; vertical-align: middle; }
+    .demo-serve .srv-ball { width: 14px; height: 14px; }
+    .demo-dots { display: inline-flex; gap: 4px; vertical-align: middle; }
+    .demo-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-2); }
+    .demo-dots i.on { background: var(--accent); box-shadow: 0 0 8px var(--accent); }
+    .help .banner { display: inline-block; font-size: 11px; padding: 3px 10px; vertical-align: middle; }
+  </style>
+</head>
+<body>
+<div class="page help">
+  <div class="page-head">
+    <a class="icon-btn" href="index.html" aria-label="Back to scoreboard" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <h1>How to use TT Umpire</h1>
+  </div>
+
+  <div class="hero">
+    <div class="ball"></div>
+    <div class="brand">TT UMPIRE · GUIDE</div>
+    <h2>Score a match in<br>three taps</h2>
+    <p>New match → Start match → tap the side that won the rally. Everything else is optional.</p>
+    <a class="btn primary lg block" href="index.html#setup" style="text-decoration:none">Start a new match</a>
+  </div>
+
+  <div class="section-title">Contents</div>
+  <nav class="toc">
+    <a class="chip" href="#quick">Quick start</a>
+    <a class="chip" href="#setup">Match setup</a>
+    <a class="chip" href="#scoring">Scoring</a>
+    <a class="chip" href="#serve">Serve order</a>
+    <a class="chip" href="#games">Games & ends</a>
+    <a class="chip" href="#doubles">Doubles</a>
+    <a class="chip" href="#timers">Timers</a>
+    <a class="chip" href="#cards">Cards & time-outs</a>
+    <a class="chip" href="#expedite">Expedite</a>
+    <a class="chip" href="#ending">Ending a match</a>
+    <a class="chip" href="#history">History & stats</a>
+    <a class="chip" href="#offline">Install & offline</a>
+    <a class="chip" href="#keys">Shortcuts</a>
+    <a class="chip" href="#faq">FAQ</a>
+    <a class="chip" href="#support" style="border-color:#ff5e5b;color:#ff5e5b">☕ Support</a>
+  </nav>
+
+  <section id="quick" class="card">
+    <h2><span class="n">1</span>Quick start</h2>
+    <ol>
+      <li>On the home screen tap <b>New match</b>.</li>
+      <li>Enter the player names (optional). Pick a rules preset, e.g. <b>Best of 5 · 11</b>.</li>
+      <li>Choose who serves first, or tap <b>Coin toss</b>.</li>
+      <li>Tap <b>Start match</b>. You can run the 2-minute <b>warm-up</b> timer first.</li>
+      <li>After every rally, <b>tap the half of the screen</b> belonging to the player who won the point.</li>
+    </ol>
+    <p class="tip">Hold the phone the way you see the table: the left half is the player on your left. If they're the wrong way round, tap <b>Swap ends</b>.</p>
+  </section>
+
+  <section id="setup" class="card">
+    <h2><span class="n">2</span>Setting up a match</h2>
+    <h3>Players</h3>
+    <ul>
+      <li>Choose <b>Singles</b> or <b>Doubles</b> at the top. Doubles asks for two names per pair.</li>
+      <li>Tap a coloured dot to set each side's colour. It's used on the board, in charts and in history.</li>
+      <li>Names you've used before are suggested as you type.</li>
+    </ul>
+    <h3>Rules</h3>
+    <ul>
+      <li><b>Presets</b>: Best of 5, 7 or 3 to 11 points, Classic 21 (5 serves each) and Single game.</li>
+      <li><b>Best of</b>: 1, 3, 5, 7 or 9 games. The match is won by the first to win more than half.</li>
+      <li><b>Points per game</b>: 11, 21, 15 or 7. Changing it also sets serves per turn (2 for 11, 5 for 21).</li>
+      <li><b>Deuce (win by 2)</b>: on by default. Turn it off for golden point, where the first to reach the target wins.</li>
+      <li><b>Change ends</b>, <b>time-outs per side</b>, <b>expedite</b> (and after how many minutes), <b>warm-up</b> and <b>break</b> lengths can all be changed.</li>
+    </ul>
+    <h3>Match details</h3>
+    <p>Open <b>Match details (optional)</b> to add the event, round, table number and umpire name. They appear on the board, in history and in shared results.</p>
+    <p class="tip">The app remembers your last rules, colours, event and table, so the next match on the same table is set up almost instantly.</p>
+  </section>
+
+  <section id="scoring" class="card">
+    <h2><span class="n">3</span>Scoring points</h2>
+    <div class="gesture">
+      <div><b>Tap</b>Tap a half to add a point</div>
+      <div><b>↓</b>Swipe down to remove a point</div>
+      <div><b>↑</b>Swipe up to add a point</div>
+    </div>
+    <ul>
+      <li>Each half also has big <b>+</b> and <b>−</b> buttons if you prefer buttons to gestures.</li>
+      <li><b>−</b> removes the <b>last point won by that player</b>, even if the other player has scored since.</li>
+      <li>The <b>Undo</b> and <b>Redo</b> arrows at the top step back and forward through <b>everything</b>: points, cards, time-outs, game starts. Undo history survives reloading the page.</li>
+      <li>The small number in the coloured box next to the name is <b>games won</b>. The strip under the board lists each game's score.</li>
+    </ul>
+    <h3>Banners</h3>
+    <p><span class="banner deuce">DEUCE</span> &nbsp; <span class="banner gp">GAME POINT</span> &nbsp; <span class="banner mp">MATCH POINT</span> appear automatically under the board so you can call them with confidence.</p>
+    <p class="tip">Prefer no accidental taps? In <b>Settings</b> turn off <b>Tap side to score</b> (then only the + button and swipes add points), or turn on <b>Confirm point removal</b>.</p>
+  </section>
+
+  <section id="serve" class="card">
+    <h2><span class="n">4</span>Serve order</h2>
+    <ul>
+      <li>The glowing ball <span class="demo-serve"><i class="srv-ball"></i></span> next to a name shows who serves next.</li>
+      <li>The dots <span class="demo-dots"><i class="on"></i><i></i></span> under the score show which serve of the turn it is (1st or 2nd).</li>
+      <li>Service passes every <b>2 points</b> (or whatever you chose), and every point once the score reaches <b>10–10</b> or the expedite system is active.</li>
+      <li>In the next game, the player who received first serves first. This is automatic.</li>
+    </ul>
+  </section>
+
+  <section id="games" class="card">
+    <h2><span class="n">5</span>Between games & changing ends</h2>
+    <ul>
+      <li>When a game ends you'll see the result card with the <b>1-minute break</b> countdown already running.</li>
+      <li>If <b>Change ends</b> is on, the two halves of the board swap automatically to match the players' new positions.</li>
+      <li>Tap <b>Start game N</b> when play resumes. Made a mistake on the last point? Tap <b>Undo last point</b> on the card.</li>
+      <li><b>Deciding game:</b> when a player first reaches 5 points (half of 11) in the last possible game, you'll hear a double beep and see <b>Change ends</b>, and the board swaps sides.</li>
+    </ul>
+  </section>
+
+  <section id="doubles" class="card">
+    <h2><span class="n">6</span>Doubles</h2>
+    <ul>
+      <li>At setup choose the <b>first server</b> and the <b>first receiver</b>.</li>
+      <li>On the board the server has the ball <span class="demo-serve"><i class="srv-ball"></i></span>, the receiver has an <span class="rcv-tag">RCV</span> tag and the other two names are dimmed. The rotation (A1→B1→A2→B2) is handled for you.</li>
+      <li>At the start of each later game you choose <b>which player of the serving pair</b> serves first. The app works out the receiver (the player who served to them in the previous game).</li>
+      <li>In the deciding game the receiving pair switches receiving order at 5 points. This is automatic too.</li>
+    </ul>
+  </section>
+
+  <section id="timers" class="card">
+    <h2><span class="n">7</span>Timers & stopwatches</h2>
+    <p>The clock bar under the title always shows <b>Match</b> and <b>Game</b> time plus the <b>Expedite</b> countdown. Any running countdown (break, time-out, medical, custom) appears there too. Tap any clock, or the <b>Timers</b> button, to open the timer panel.</p>
+    <ul>
+      <li>Built-in: Match, Game, Expedite (10 min), Warm-up (2 min), Break (1 min), Time-out (1 min), Medical (10 min).</li>
+      <li>Every timer has <b>start/pause</b> and <b>reset</b>. When a countdown finishes you get an alarm, a vibration and a red flash.</li>
+      <li>Add your own: type a label (e.g. "Ball change") and tap <b>Stopwatch</b> or a duration (30 s – 15 min). Add as many as you need.</li>
+      <li>The home screen also has a separate <b>Stopwatches</b> page, not tied to any match. Use it for practice drills, other tables or warm-up blocks.</li>
+      <li>Timers keep running correctly if you lock the phone, switch apps or reload the page.</li>
+    </ul>
+  </section>
+
+  <section id="cards" class="card">
+    <h2><span class="n">8</span>Cards & time-outs</h2>
+    <p>Tap the <b>card</b> button on a player's half. Choose <b>Player</b> (or the individual player in doubles) or <b>Coach</b>, then the card. The next card in the sequence is highlighted for you.</p>
+    <div>
+      <div class="cardrow"><i class="big-card Y"></i><div><b>Yellow</b> — warning. No points.</div></div>
+      <div class="cardrow"><i class="big-card YR1"></i><div><b>Yellow + Red (1)</b> — 1 penalty point to the opponent.</div></div>
+      <div class="cardrow"><i class="big-card YR2"></i><div><b>Yellow + Red (2)</b> — 2 penalty points to the opponent.</div></div>
+      <div class="cardrow"><i class="big-card R"></i><div><b>Red</b> — referred to the referee. Use <b>Disqualify</b> in the same panel if the referee awards the match.</div></div>
+      <div class="cardrow"><i class="big-card CY"></i><div><b>Coach yellow / red</b> — warning, then the coach is sent away. No points.</div></div>
+      <div class="cardrow"><i class="big-card W"></i><div><b>White (time-out)</b> — tap the <b>T</b> button on the player's half. Starts the 1-minute time-out timer and pauses the expedite clock.</div></div>
+    </div>
+    <ul>
+      <li>Penalty points are added to the score automatically and can end a game. Points still owed when a game ends are added at the start of the next game.</li>
+      <li>Cards stay for the whole match and show as small icons under the player's name. The <b>T</b> badges show time-outs used.</li>
+      <li>Gave the wrong card? Press <b>Undo</b>.</li>
+    </ul>
+  </section>
+
+  <section id="expedite" class="card">
+    <h2><span class="n">9</span>Expedite system</h2>
+    <ul>
+      <li>The <b>Expedite</b> countdown starts with each game. When it reaches 0:00 the app asks whether to activate expedite. It warns you if both players have 9 or more points, when expedite shouldn't be introduced.</li>
+      <li>You can also activate it any time with the <b>⚡ Expedite</b> button.</li>
+      <li>Once active, service alternates every point for the rest of the match and an <span class="banner exp">EXPEDITE</span> banner shows.</li>
+      <li>A purple <b>Returns</b> button appears in the centre: tap it for each good return by the receiver. At <b>13</b> the point is given to the receiver automatically. The counter resets after every point.</li>
+    </ul>
+  </section>
+
+  <section id="ending" class="card">
+    <h2><span class="n">10</span>Ending, pausing & leaving a match</h2>
+    <ul>
+      <li>A match ends automatically when someone wins enough games. You'll see the winner and options for <b>Summary</b>, <b>Share</b>, <b>Rematch</b> and <b>New match</b>.</li>
+      <li><b>More → Retirement / walkover</b> ends the match early and records the reason.</li>
+      <li><b>More → Save & leave</b> (or the back arrow) keeps the match. It shows as <b>Live</b> on the home screen, and you can resume it any time. This lets you run <b>several matches at once</b>.</li>
+      <li><b>More → Edit player names</b> fixes typos or colours mid-match.</li>
+    </ul>
+  </section>
+
+  <section id="history" class="card">
+    <h2><span class="n">11</span>History, stats & backup</h2>
+    <ul>
+      <li><b>History</b> lists every match grouped by day. Filter by <b>Live</b> or <b>Finished</b>, and search by player, event or table.</li>
+      <li>Each summary shows game scores and durations, a <b>momentum chart</b> per game, points won on serve and receive, longest run, penalty points, time-outs and every card.</li>
+      <li><b>Share</b> sends or copies a text result, ready for a chat group or results sheet.</li>
+      <li><b>Export</b> saves a JSON backup of all matches (or one match). <b>Import</b> restores or merges a backup, for example onto a new phone.</li>
+    </ul>
+    <p class="tip">Data lives only in this browser on this device. Export now and then if the results matter, because clearing browser data erases them.</p>
+  </section>
+
+  <section id="offline" class="card">
+    <h2><span class="n">12</span>Install & use offline</h2>
+    <ul>
+      <li><b>iPhone / iPad (Safari):</b> Share → <b>Add to Home Screen</b>.</li>
+      <li><b>Android (Chrome):</b> ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.</li>
+      <li>After opening it once with internet, the app works with <b>no connection</b>, which is ideal for sports halls with bad signal.</li>
+      <li>Turn on <b>Keep screen awake</b> in Settings (on by default) so the phone doesn't lock mid-rally. Use <b>More → Toggle fullscreen</b> for the biggest numbers.</li>
+      <li>Rotate to <b>landscape</b> for the largest scores. The toolbar moves to the top and the clocks to the centre.</li>
+    </ul>
+  </section>
+
+  <section id="keys" class="card">
+    <h2><span class="n">13</span>Keyboard shortcuts</h2>
+    <p>Handy on a tablet with a keyboard, or on a laptop driving a big screen.</p>
+    <ul>
+      <li><span class="kbd">←</span> / <span class="kbd">A</span> point to the left side · <span class="kbd">→</span> / <span class="kbd">L</span> point to the right side</li>
+      <li><span class="kbd">Shift</span> + arrow — remove a point</li>
+      <li><span class="kbd">Z</span> / <span class="kbd">U</span> undo · <span class="kbd">Y</span> redo</li>
+      <li><span class="kbd">S</span> swap ends · <span class="kbd">R</span> count a return (expedite)</li>
+      <li><span class="kbd">Space</span> start match / start next game</li>
+    </ul>
+  </section>
+
+  <section id="faq" class="card faq">
+    <h2><span class="n">?</span>FAQ</h2>
+    <details><summary>I tapped the wrong side. How do I fix it?</summary><p>Press <b>Undo</b> at the top, or press <b>−</b> on the side that wrongly got the point.</p></details>
+    <details><summary>The server shown is wrong.</summary><p>Check the first server chosen at setup. If players started with the wrong server, undo back to the start, or start a rematch with the correct server. The service order is always worked out from the points played.</p></details>
+    <details><summary>The players are on the wrong sides.</summary><p>Tap <b>Swap ends</b>. It only changes the display; scores aren't affected.</p></details>
+    <details><summary>Can I score two tables at once?</summary><p>Yes. Leave one match with the back arrow; it stays <b>Live</b> on the home screen. Start or resume another, and switch between them any time. Each match keeps its own clocks and undo history.</p></details>
+    <details><summary>Will I lose my matches if I close the browser?</summary><p>No. Everything is saved after every action. Only clearing the browser's site data deletes it, so use <b>Export</b> for backups.</p></details>
+    <details><summary>Is any data sent anywhere?</summary><p>No. There's no account, no server and no tracking. Everything stays on your device.</p></details>
+    <details><summary>No sound or vibration?</summary><p>Check <b>Settings → Sounds / Vibration</b> and your phone's silent switch. iPhones don't support web vibration.</p></details>
+  </section>
+
+  <section id="support" class="card support">
+    <div style="font-size:34px">☕</div>
+    <h2 style="justify-content:center">Enjoying TT Umpire?</h2>
+    <p>It's free, has no ads and works offline. If it helped you run a match or a tournament, you can buy the developer a coffee.</p>
+    <a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Support @kipergil on Ko-fi</a>
+    <p class="small" style="margin:12px 0 0">ko-fi.com/kipergil</p>
+  </section>
+
+  <div style="text-align:center;margin:24px 0 8px">
+    <a class="btn" href="index.html" style="text-decoration:none">Back to scoreboard</a>
+  </div>
+</div>
+</body>
+</html>

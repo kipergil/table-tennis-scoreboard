@@ -1,0 +1,14 @@
+{
+  "name": "TT Umpire Scoreboard",
+  "short_name": "TT Umpire",
+  "description": "Offline table tennis scoreboard for umpires",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0b1020",
+  "theme_color": "#0b1020",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
