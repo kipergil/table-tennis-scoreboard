@@ -53,10 +53,17 @@ A mobile-first scoreboard for table tennis umpires. It's plain HTML, CSS and Jav
 - Screen kept awake (Wake Lock), full-screen mode, haptics and sounds (each can be turned off).
 - Keyboard shortcuts: ←/→ (or A/L) add a point, Shift+arrow removes one, Z undo, Y redo, S swap ends, R count a return, Space start / next game.
 
+## Help & support
+
+An illustrated **How to use** guide (`help.html`) can be opened from the home screen, Settings and the in-match **More** menu. It also works offline.
+
+If TT Umpire helps you, you can support its development on Ko-fi: **[ko-fi.com/kipergil](https://ko-fi.com/kipergil)** ☕
+
 ## Files
 
 ```
 index.html            app shell + SVG icons
+help.html             how-to-use guide
 css/styles.css        styles (light/dark themes)
 js/engine.js          rules engine (pure logic, testable in Node)
 js/app.js             UI, storage, timers, history

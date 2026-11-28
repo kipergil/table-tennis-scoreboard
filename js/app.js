@@ -272,13 +272,18 @@
       </div>
       <div class="quick">
         <button data-act="go" data-to="history">${icon('history')}History</button>
-        <button data-act="go" data-to="timers">${icon('timer')}Stopwatches</button>
+        <button data-act="go" data-to="timers">${icon('timer')}Timers</button>
+        <button data-act="help">${icon('help')}How to use</button>
         <button data-act="go" data-to="settings">${icon('gear')}Settings</button>
       </div>
       ${live.length ? `<div class="section-title">Matches in progress</div>${live.map(matchItem).join('')}` : ''}
       <div class="section-title">Recent results</div>
       ${done.length ? done.map(matchItem).join('') + (db.matches.length > 5 ? `<button class="btn block ghost" data-act="go" data-to="history">See all history</button>` : '')
-        : '<div class="empty">No finished matches yet.<br>Start a new match to begin scoring.</div>'}
+        : '<div class="empty">No finished matches yet.<br>Start a new match to begin scoring.<br><a href="help.html" style="color:var(--accent)">Read the quick guide →</a></div>'}
+      <div class="home-foot">
+        <p class="muted small">Free, no ads, works offline. Find it useful?</p>
+        <a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Buy @kipergil a coffee</a>
+      </div>
     </div>`;
   }
 
@@ -836,6 +841,7 @@
       <button data-m="share">${icon('share')} Share / copy result</button>
       <button data-m="summary">${icon('chart')} Match summary</button>
       ${live ? `<button data-m="retire">${icon('flag')} Retirement / walkover</button>` : ''}
+      <button data-m="help">${icon('help')} How to use</button>
       <button data-m="settings">${icon('gear')} Settings</button>
       <button data-m="home">${icon('history')} Save & leave (resume later)</button>
       <button data-m="delete" class="danger">${icon('trash')} Delete match</button>
@@ -849,6 +855,7 @@
         if (a === 'share') { closeSheet(true); return shareMatch(m); }
         if (a === 'summary') { closeSheet(true); return go('match/' + m.id); }
         if (a === 'settings') return go('settings');
+        if (a === 'help') { save(); location.href = 'help.html'; return; }
         if (a === 'home') return go('home');
         if (a === 'retire') return openRetire(m);
         if (a === 'delete') return confirmSheet('Delete match?', 'This permanently removes the match and its history.', 'Delete', () => deleteMatch(m.id), true);
@@ -1141,8 +1148,12 @@
       </div>
       <div class="section-title">Keyboard shortcuts</div>
       <div class="card small muted">← / A: point left · → / L: point right · Shift + arrow: remove point · Z / U: undo · Y: redo · S: swap ends · R: count return (expedite) · Space: start / next game</div>
+      <div class="section-title">Help</div>
+      <div class="card"><a class="btn block" href="help.html" style="text-decoration:none">${icon('help')} How to use — full guide</a></div>
       <div class="section-title">About</div>
-      <div class="card small muted">TT Umpire Scoreboard works fully offline. Add it to your home screen for a full-screen app experience. Rules follow common ITTF conventions (service every 2 points, alternate at deuce, change ends, expedite after 10 minutes, card escalation).</div>
+      <div class="card small muted">TT Umpire Scoreboard works fully offline. Add it to your home screen for a full-screen app experience. Rules follow common ITTF conventions (service every 2 points, alternate at deuce, change ends, expedite after 10 minutes, card escalation).
+        <div style="margin-top:14px;text-align:center"><p style="margin:0 0 10px">Made by @kipergil. If this app helps you, support its development:</p>
+        <a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Support on Ko-fi</a></div></div>
     </div>`;
   }
 
@@ -1170,6 +1181,7 @@
     if (act === 'sheet-bg') { if (e.target === el) closeSheet(); return; }
     if (act === 'sheet-close') return closeSheet();
     if (act === 'go') return go(el.dataset.to);
+    if (act === 'help') { save(); location.href = 'help.html'; return; }
     if (act === 'back') return history.length > 1 ? history.back() : go('home');
     if (act === 'new-match') { setup = null; return go('setup'); }
     if (act === 'open-match') {
