@@ -69,7 +69,7 @@ svg.i { width: 22px; height: 22px; flex: none; }
 .page-head {
   display: flex; align-items: center; gap: 10px; margin: 4px 0 18px;
 }
-.page-head h1 { font-size: 22px; margin: 0; flex: 1; letter-spacing: -.01em; }
+.page-head h1 { font-size: clamp(17px, 5.3vw, 22px); margin: 0; flex: 1; min-width: 0; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .icon-btn {
   width: 44px; height: 44px; border-radius: 14px; display: grid; place-items: center;
   background: var(--surface); border: 1px solid var(--line); color: var(--text);
@@ -169,6 +169,25 @@ svg.i { width: 22px; height: 22px; flex: none; }
   font-weight: 600; font-size: 13.5px;
 }
 .chip.on { border-color: var(--accent); color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+
+/* Subtle, compact match-type toggle (sits in the page header) */
+.seg.seg-sm { flex: none; padding: 3px; gap: 2px; border-radius: 11px; background: transparent; border-color: var(--line-2); }
+.seg.seg-sm button { min-height: 30px; padding: 0 9px; border-radius: 8px; font-size: 12.5px; font-weight: 600; }
+.seg.seg-sm button.on { background: var(--surface-2); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-2); }
+
+@media (max-width: 359px) {
+  .seg.seg-sm button { padding: 0 7px; font-size: 12px; }
+  .page-head h1 { font-size: 16px; }
+}
+
+/* Rule presets: one quiet row of equal chips */
+.chips.presets { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.chips.presets .chip {
+  padding: 7px 2px; font-size: clamp(11px, 3.1vw, 12.5px); font-weight: 600; text-align: center;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  background: transparent; border-color: var(--line-2); color: var(--muted);
+}
+.chips.presets .chip.on { color: var(--text); border-color: color-mix(in srgb, var(--accent) 70%, transparent); background: color-mix(in srgb, var(--accent) 8%, transparent); }
 .toggle-row {
   display: flex; align-items: center; gap: 12px; padding: 12px 0; border-top: 1px solid var(--line);
 }

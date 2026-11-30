@@ -289,11 +289,11 @@
 
   /* ================= SETUP ================= */
   const PRESETS = {
-    ittf5: { label: 'Best of 5 · 11', config: { bestOf: 5, points: 11, deuce: true, servesPerTurn: 2 } },
-    ittf7: { label: 'Best of 7 · 11', config: { bestOf: 7, points: 11, deuce: true, servesPerTurn: 2 } },
-    bo3: { label: 'Best of 3 · 11', config: { bestOf: 3, points: 11, deuce: true, servesPerTurn: 2 } },
-    c21: { label: 'Classic 21', config: { bestOf: 3, points: 21, deuce: true, servesPerTurn: 5 } },
-    quick: { label: 'Single game', config: { bestOf: 1, points: 11, deuce: true, servesPerTurn: 2 } }
+    ittf5: { label: 'Bo5 · 11', title: 'Best of 5 games to 11', config: { bestOf: 5, points: 11, deuce: true, servesPerTurn: 2 } },
+    ittf7: { label: 'Bo7 · 11', title: 'Best of 7 games to 11', config: { bestOf: 7, points: 11, deuce: true, servesPerTurn: 2 } },
+    bo3: { label: 'Bo3 · 11', title: 'Best of 3 games to 11', config: { bestOf: 3, points: 11, deuce: true, servesPerTurn: 2 } },
+    c21: { label: 'Bo3 · 21', title: 'Classic: best of 3 games to 21, 5 serves each', config: { bestOf: 3, points: 21, deuce: true, servesPerTurn: 5 } },
+    quick: { label: '1 game', title: 'Single game to 11', config: { bestOf: 1, points: 11, deuce: true, servesPerTurn: 2 } }
   };
   let setup = null;
   function freshSetup(base) {
@@ -357,13 +357,14 @@
     const serverOpts = dbl ? ['0-0', '0-1', '1-0', '1-1'] : ['0-0', '1-0'];
     const recvOpts = dbl ? [(1 - serverTeam) + '-0', (1 - serverTeam) + '-1'] : [];
     app.innerHTML = `<div class="page">
-      <div class="page-head"><button class="icon-btn" data-act="go" data-to="home" aria-label="Back">${icon('back')}</button><h1>New match</h1></div>
-      <div class="field">${seg('format', [['singles', 'Singles'], ['doubles', 'Doubles']], c.format)}</div>
+      <div class="page-head"><button class="icon-btn" data-act="go" data-to="home" aria-label="Back">${icon('back')}</button><h1>New match</h1>
+        <div class="seg seg-sm" role="group" aria-label="Match type">${[['singles', 'Singles'], ['doubles', 'Doubles']].map(([v, l]) =>
+          `<button type="button" class="${c.format === v ? 'on' : ''}" aria-pressed="${c.format === v}" data-act="set" data-k="format" data-v="${v}">${l}</button>`).join('')}</div></div>
       ${teamBox(0)}<div class="vs">VS</div>${teamBox(1)}
       <datalist id="names">${knownNames().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
 
       <div class="section-title">Rules</div>
-      <div class="field"><div class="chips">${Object.keys(PRESETS).map((k) => `<button type="button" class="chip ${pk === k ? 'on' : ''}" data-act="preset" data-k="${k}">${PRESETS[k].label}</button>`).join('')}</div></div>
+      <div class="field"><div class="chips presets" role="group" aria-label="Rule presets">${Object.keys(PRESETS).map((k) => `<button type="button" class="chip ${pk === k ? 'on' : ''}" aria-pressed="${pk === k}" title="${PRESETS[k].title}" aria-label="${PRESETS[k].title}" data-act="preset" data-k="${k}">${PRESETS[k].label}</button>`).join('')}</div></div>
       <div class="card">
         <div class="field"><label>Best of (games)</label>${seg('bestOf', [[1, '1'], [3, '3'], [5, '5'], [7, '7'], [9, '9']], c.bestOf)}</div>
         <div class="field"><label>Points per game</label>${seg('points', [[11, '11'], [21, '21'], [15, '15'], [7, '7']], c.points)}</div>
