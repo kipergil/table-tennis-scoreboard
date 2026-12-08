@@ -240,23 +240,29 @@
   function matchItem(m) {
     const won = TT.gamesWon(m);
     const live = m.status !== 'finished';
-    const names = [0, 1].map((t) => {
-      const cls = m.status === 'finished' ? (m.winner === t ? 'w' : 'l') : 'w';
-      return `<div class="${cls}"><span class="dot" style="background:${m.teams[t].color}"></span>${esc(TT.teamName(m, t))}${m.winner === t ? ' 🏆' : ''}</div>`;
-    }).join('');
-    const games = m.games.filter((g) => g.points.length).map((g) => TT.score(g).join('-')).join(', ');
+    const played = m.games.filter((g) => g.points.length);
+    const cur = live && m.status === 'playing' ? played.length - 1 : -1;
     const meta = [
-      live ? '<span class="pill live">' + (m.status === 'ready' ? 'Ready' : 'Live') + '</span>' : '',
+      live ? '<span class="pill live">' + (m.status === 'ready' ? 'Ready' : m.status === 'break' ? 'Break' : 'Live') + '</span>' : '',
       m.endReason && m.endReason !== 'played' ? `<span class="pill">${esc(m.endReason)}</span>` : '',
-      esc(fmtDate(m.createdAt)),
-      m.event ? esc(m.event) : '',
-      m.table ? 'Table ' + esc(m.table) : '',
-      games ? '<span class="num">' + esc(games) + '</span>' : ''
-    ].filter(Boolean).join(' <span>·</span> ');
-    return `<button class="match-item" data-act="open-match" data-id="${m.id}">
-      <div class="mi-names">${names}</div>
-      <div class="mi-score num">${won[0]}–${won[1]}</div>
-      <div class="mi-meta">${meta}</div></button>`;
+      `<span>${esc(fmtDate(m.createdAt))}</span>`,
+      m.event ? `<span>${esc(m.event)}</span>` : '',
+      m.table ? `<span>Table ${esc(m.table)}</span>` : ''
+    ].filter(Boolean).join('<i class="sep">·</i>');
+    const scores = played.map((g) => TT.score(g));
+    const fmt = m.config.bestOf > 1 ? `Best of ${m.config.bestOf} · ${m.config.points}` : `1 game · ${m.config.points}`;
+    const head = `<div class="mi-meta">${meta}</div><span class="mi-fmt">${fmt}</span>${scores.map((_, i) => `<span class="mi-gn">${i + 1}</span>`).join('')}<span class="mi-gn">G</span>`;
+    const rows = [0, 1].map((t) => {
+      const res = m.status === 'finished' ? (m.winner === t ? ' w' : ' l') : '';
+      const cells = scores.map((sc, i) => {
+        const cls = i === cur ? 'cur' : sc[t] > sc[1 - t] ? 'gw' : '';
+        return `<span class="mi-pt ${cls}">${sc[t]}</span>`;
+      }).join('');
+      return `<div class="mi-name${res}"><span class="dot" style="background:${m.teams[t].color}"></span><span class="nm">${esc(TT.teamName(m, t))}</span></div>${cells}<span class="mi-won${res}">${won[t]}</span>`;
+    }).join('');
+    const label = `${TT.teamName(m, 0)} ${won[0]}, ${TT.teamName(m, 1)} ${won[1]}` + (scores.length ? '. Games: ' + scores.map((sc) => sc.join('-')).join(', ') : '');
+    return `<button class="match-item${live ? ' is-live' : ''}${scores.length ? '' : ' no-games'}" data-act="open-match" data-id="${m.id}" style="--n:${scores.length}" aria-label="${esc(label)}">
+      ${head}${rows}${!scores.length ? `<div class="mi-empty">${m.status === 'ready' ? 'Not started yet' : 'No points played'}</div>` : ''}</button>`;
   }
 
   function renderHome() {

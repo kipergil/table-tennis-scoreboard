@@ -1,5 +1,5 @@
 /* Offline cache: app shell is cached on first load and served cache-first. */
-const CACHE = 'tt-umpire-v3';
+const CACHE = 'tt-umpire-v4';
 const ASSETS = ['./', './index.html', './help.html', './css/styles.css', './js/engine.js', './js/app.js', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
