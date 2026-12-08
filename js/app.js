@@ -240,23 +240,29 @@
   function matchItem(m) {
     const won = TT.gamesWon(m);
     const live = m.status !== 'finished';
-    const names = [0, 1].map((t) => {
-      const cls = m.status === 'finished' ? (m.winner === t ? 'w' : 'l') : 'w';
-      return `<div class="${cls}"><span class="dot" style="background:${m.teams[t].color}"></span>${esc(TT.teamName(m, t))}${m.winner === t ? ' 🏆' : ''}</div>`;
-    }).join('');
-    const games = m.games.filter((g) => g.points.length).map((g) => TT.score(g).join('-')).join(', ');
+    const played = m.games.filter((g) => g.points.length);
+    const cur = live && m.status === 'playing' ? played.length - 1 : -1;
     const meta = [
-      live ? '<span class="pill live">' + (m.status === 'ready' ? 'Ready' : 'Live') + '</span>' : '',
+      live ? '<span class="pill live">' + (m.status === 'ready' ? 'Ready' : m.status === 'break' ? 'Break' : 'Live') + '</span>' : '',
       m.endReason && m.endReason !== 'played' ? `<span class="pill">${esc(m.endReason)}</span>` : '',
-      esc(fmtDate(m.createdAt)),
-      m.event ? esc(m.event) : '',
-      m.table ? 'Table ' + esc(m.table) : '',
-      games ? '<span class="num">' + esc(games) + '</span>' : ''
-    ].filter(Boolean).join(' <span>·</span> ');
-    return `<button class="match-item" data-act="open-match" data-id="${m.id}">
-      <div class="mi-names">${names}</div>
-      <div class="mi-score num">${won[0]}–${won[1]}</div>
-      <div class="mi-meta">${meta}</div></button>`;
+      `<span>${esc(fmtDate(m.createdAt))}</span>`,
+      m.event ? `<span>${esc(m.event)}</span>` : '',
+      m.table ? `<span>Table ${esc(m.table)}</span>` : ''
+    ].filter(Boolean).join('<i class="sep">·</i>');
+    const scores = played.map((g) => TT.score(g));
+    const fmt = m.config.bestOf > 1 ? `Best of ${m.config.bestOf} · ${m.config.points}` : `1 game · ${m.config.points}`;
+    const head = `<div class="mi-meta">${meta}</div><span class="mi-fmt">${fmt}</span>${scores.map((_, i) => `<span class="mi-gn">${i + 1}</span>`).join('')}<span class="mi-gn">G</span>`;
+    const rows = [0, 1].map((t) => {
+      const res = m.status === 'finished' ? (m.winner === t ? ' w' : ' l') : '';
+      const cells = scores.map((sc, i) => {
+        const cls = i === cur ? 'cur' : sc[t] > sc[1 - t] ? 'gw' : '';
+        return `<span class="mi-pt ${cls}">${sc[t]}</span>`;
+      }).join('');
+      return `<div class="mi-name${res}"><span class="dot" style="background:${m.teams[t].color}"></span><span class="nm">${esc(TT.teamName(m, t))}</span></div>${cells}<span class="mi-won${res}">${won[t]}</span>`;
+    }).join('');
+    const label = `${TT.teamName(m, 0)} ${won[0]}, ${TT.teamName(m, 1)} ${won[1]}` + (scores.length ? '. Games: ' + scores.map((sc) => sc.join('-')).join(', ') : '');
+    return `<button class="match-item${live ? ' is-live' : ''}${scores.length ? '' : ' no-games'}" data-act="open-match" data-id="${m.id}" style="--n:${scores.length}" aria-label="${esc(label)}">
+      ${head}${rows}${!scores.length ? `<div class="mi-empty">${m.status === 'ready' ? 'Not started yet' : 'No points played'}</div>` : ''}</button>`;
   }
 
   function renderHome() {
@@ -839,7 +845,7 @@
       <button data-m="names">${icon('paddle')} Edit player names</button>
       <button data-m="full">${icon('expand')} Toggle fullscreen</button>
       <button data-m="returns-reset" ${TT.currentGame(m).expediteAt !== null ? '' : 'class="hidden"'}>${icon('reset')} Reset return counter</button>
-      <button data-m="share">${icon('share')} Share / copy result</button>
+      <button data-m="share">${icon('share')} Share result image</button>
       <button data-m="summary">${icon('chart')} Match summary</button>
       ${live ? `<button data-m="retire">${icon('flag')} Retirement / walkover</button>` : ''}
       <button data-m="help">${icon('help')} How to use</button>
@@ -908,13 +914,161 @@
       else (d.documentElement.requestFullscreen || d.documentElement.webkitRequestFullscreen).call(d.documentElement);
     } catch (e) { toast('Fullscreen not supported here'); }
   }
-  async function shareMatch(m) {
+  /* ---------- Share image (canvas, works offline) ---------- */
+  const IMG_FONT = '"SF Pro Rounded", ui-rounded, "Segoe UI Variable Display", "Segoe UI", Roboto, system-ui, sans-serif';
+  function rrect(c, x, y, w, h, r) {
+    c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r);
+    c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath();
+  }
+  function fitText(c, text, maxW, size, weight, min) {
+    let sz = size;
+    do { c.font = `${weight} ${sz}px ${IMG_FONT}`; if (c.measureText(text).width <= maxW) return text; sz -= 2; } while (sz > (min || 28));
+    let t = text;
+    while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+    return t + '…';
+  }
+  function drawResultImage(m) {
+    const W = 1080, H = 1350, P = 80;
+    const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const c = cv.getContext('2d');
+    const won = TT.gamesWon(m), st = TT.stats(m);
+    const played = m.games.filter((g) => g.points.length);
+    const scores = played.map((g) => TT.score(g));
+    const fin = m.status === 'finished', w = fin ? m.winner : null;
+    const ACC = '#ff7a1a', TXT = '#eef1ff', MUT = '#8f99c2', SURF = '#151d3a', SURF2 = '#1c2647', GOOD = '#2bd98f';
+    // background
+    const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, '#111832'); bg.addColorStop(1, '#070b17');
+    c.fillStyle = bg; c.fillRect(0, 0, W, H);
+    const glow = c.createRadialGradient(W - 120, 140, 10, W - 120, 140, 520);
+    glow.addColorStop(0, 'rgba(255,122,26,.35)'); glow.addColorStop(1, 'rgba(255,122,26,0)');
+    c.fillStyle = glow; c.fillRect(0, 0, W, H);
+    // ball
+    const ball = c.createRadialGradient(W - 150, 150, 8, W - 135, 165, 62);
+    ball.addColorStop(0, '#ffd2ad'); ball.addColorStop(.45, ACC); ball.addColorStop(1, '#c44d00');
+    c.fillStyle = ball; c.beginPath(); c.arc(W - 140, 160, 58, 0, Math.PI * 2); c.fill();
+    c.textBaseline = 'alphabetic';
+    // brand + status
+    c.fillStyle = ACC; c.font = `800 30px ${IMG_FONT}`; c.fillText('TT UMPIRE', P, P + 30);
+    const status = fin ? ('FINAL' + (m.endReason && m.endReason !== 'played' ? ' · ' + m.endReason.toUpperCase() : ''))
+      : m.status === 'ready' ? 'NOT STARTED' : 'LIVE · GAME ' + Math.max(played.length, 1);
+    c.font = `800 26px ${IMG_FONT}`;
+    const sw = c.measureText(status).width + 44;
+    rrect(c, P, P + 56, sw, 50, 25); c.fillStyle = fin ? 'rgba(255,255,255,.08)' : 'rgba(43,217,143,.16)'; c.fill();
+    c.fillStyle = fin ? TXT : GOOD; c.fillText(status, P + 22, P + 90);
+    // event line
+    const evt = [m.event, m.round, m.table ? 'Table ' + m.table : ''].filter(Boolean).join('  ·  ');
+    let y = P + 170;
+    if (evt) { c.fillStyle = MUT; c.fillText(fitText(c, evt, W - P * 2 - 180, 34, 600, 24), P, y); }
+    // players block
+    y = 330;
+    [0, 1].forEach((t) => {
+      const top = y + t * 190, isW = w === t, isL = w !== null && !isW;
+      rrect(c, P, top, W - P * 2, 160, 32); c.fillStyle = isW ? 'rgba(255,122,26,.10)' : SURF; c.fill();
+      if (isW) { c.strokeStyle = 'rgba(255,122,26,.55)'; c.lineWidth = 3; c.stroke(); }
+      c.fillStyle = m.teams[t].color; rrect(c, P + 30, top + 40, 12, 80, 6); c.fill();
+      c.textAlign = 'right'; c.fillStyle = isW ? ACC : isL ? MUT : TXT; c.font = `900 110px ${IMG_FONT}`;
+      c.fillText(String(won[t]), W - P - 40, top + 118);
+      const numW = c.measureText(String(won[t])).width;
+      if (isW) { c.fillStyle = ACC; c.font = `800 22px ${IMG_FONT}`; c.fillText('WINNER', W - P - 40 - numW - 24, top + 90); }
+      c.textAlign = 'left'; c.fillStyle = isL ? MUT : TXT;
+      const maxW = W - P * 2 - 112 - numW - (isW ? 150 : 30);
+      const full = TT.teamName(m, t);
+      c.font = `800 46px ${IMG_FONT}`;
+      if (TT.isDoubles(m) && c.measureText(full).width > maxW) {
+        m.teams[t].players.forEach((pl, k) => c.fillText(fitText(c, pl, maxW, 40, 800, 28), P + 72, top + 72 + k * 50));
+      } else c.fillText(fitText(c, full, maxW, 58, 800, 32), P + 72, top + 100);
+    });
+    // scorecard
+    y = 740;
+    c.fillStyle = MUT; c.font = `800 24px ${IMG_FONT}`;
+    c.fillText('GAME SCORES', P, y);
+    c.textAlign = 'right';
+    c.fillText((m.config.bestOf > 1 ? 'BEST OF ' + m.config.bestOf : '1 GAME') + ' · ' + m.config.points + ' PTS', W - P, y); c.textAlign = 'left';
+    y += 30;
+    const n = Math.max(scores.length, 1), labelW = 220, gap = 14;
+    const cw = Math.min(150, (W - P * 2 - labelW - gap * (n - 1)) / n);
+    const gx = (i) => W - P - (n - i) * cw - (n - 1 - i) * gap;
+    rrect(c, P - 20, y, W - P * 2 + 40, 330, 32); c.fillStyle = 'rgba(255,255,255,.035)'; c.fill();
+    c.textAlign = 'center'; c.font = `800 24px ${IMG_FONT}`; c.fillStyle = MUT;
+    scores.forEach((_, i) => c.fillText('G' + (i + 1), gx(i) + cw / 2, y + 60));
+    c.textAlign = 'left';
+    [0, 1].forEach((t) => {
+      const ry = y + 90 + t * 110;
+      c.fillStyle = m.teams[t].color; c.beginPath(); c.arc(P + 14, ry + 46, 12, 0, Math.PI * 2); c.fill();
+      const lw = labelW - 50 + (n < 4 ? 120 : 0);
+      let lbl = TT.teamName(m, t);
+      c.font = `700 30px ${IMG_FONT}`;
+      if (TT.isDoubles(m) && c.measureText(lbl).width > lw) lbl = m.teams[t].players.map((x) => x.split(/[\s-]+/).filter(Boolean).map((w) => w[0].toUpperCase()).join('')).join(' / ');
+      c.fillStyle = TXT; c.fillText(fitText(c, lbl, lw, 34, 700, 22), P + 40, ry + 58);
+      scores.forEach((sc, i) => {
+        const gw = sc[t] > sc[1 - t], cur = !fin && i === scores.length - 1;
+        rrect(c, gx(i), ry, cw, 92, 22);
+        c.fillStyle = cur ? 'rgba(43,217,143,.16)' : gw ? SURF2 : 'rgba(255,255,255,.04)'; c.fill();
+        if (cur) { c.strokeStyle = 'rgba(43,217,143,.6)'; c.lineWidth = 3; c.stroke(); }
+        else if (gw) { c.fillStyle = m.teams[t].color; rrect(c, gx(i) + cw / 2 - 18, ry + 78, 36, 6, 3); c.fill(); }
+        c.textAlign = 'center'; c.fillStyle = cur ? GOOD : gw ? TXT : MUT;
+        c.font = `${gw || cur ? 900 : 600} ${cw < 110 ? 44 : 52}px ${IMG_FONT}`;
+        c.fillText(String(sc[t]), gx(i) + cw / 2, ry + 64); c.textAlign = 'left';
+      });
+      if (!scores.length) { c.fillStyle = MUT; c.textAlign = 'right'; c.fillText('–', W - P - 20, ry + 60); c.textAlign = 'left'; }
+    });
+    // stats strip
+    y = 1150;
+    const items = [
+      ['Duration', st.duration >= 60000 ? fmtDur(st.duration) : '–'],
+      ['Points won', st.points[0] + ' – ' + st.points[1]],
+      ['Longest run', st.bestRun[0] + ' – ' + st.bestRun[1]]
+    ];
+    const iw = (W - P * 2) / 3;
+    items.forEach(([k, v], i) => {
+      const x = P + i * iw;
+      c.fillStyle = MUT; c.font = `700 24px ${IMG_FONT}`; c.fillText(k.toUpperCase(), x, y);
+      c.fillStyle = TXT; c.font = `800 44px ${IMG_FONT}`; c.fillText(v, x, y + 54);
+    });
+    // footer
+    c.fillStyle = 'rgba(255,255,255,.08)'; c.fillRect(P, H - 92, W - P * 2, 2);
+    c.fillStyle = MUT; c.font = `600 24px ${IMG_FONT}`;
+    c.fillText(new Date(m.createdAt).toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }), P, H - 46);
+    c.textAlign = 'right'; c.fillText('Scored with TT Umpire' + (location.host ? ' · ' + location.host : ''), W - P, H - 46); c.textAlign = 'left';
+    return cv;
+  }
+  function imageFileName(m) {
+    const slug = (TT.teamName(m, 0) + '-vs-' + TT.teamName(m, 1)).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60);
+    return (slug || 'match') + '.png';
+  }
+  function shareMatch(m) {
     const text = TT.summaryText(m);
-    try {
-      if (navigator.share) { await navigator.share({ title: 'Match result', text }); return; }
-    } catch (e) { if (e && e.name === 'AbortError') return; }
-    try { await navigator.clipboard.writeText(text); toast('Result copied to clipboard'); }
-    catch (e) { openSheet('Match result', `<textarea style="width:100%;height:160px;background:var(--surface-2);color:var(--text);border-radius:12px;padding:12px;border:1px solid var(--line-2)" readonly>${esc(text)}</textarea>`); }
+    const cv = drawResultImage(m);
+    const url = cv.toDataURL('image/png');
+    let file = null;
+    cv.toBlob((b) => { if (b) file = new File([b], imageFileName(m), { type: 'image/png' }); }, 'image/png');
+    const canFiles = () => file && navigator.canShare && navigator.canShare({ files: [file] });
+    openSheet('Share result', `<img class="share-img" src="${url}" alt="Result image: ${esc(text.replace(/\n/g, '. '))}">
+      <div class="btns two" style="margin-top:12px">
+        <button class="btn primary" data-sh="image">${icon('share')} Share image</button>
+        <button class="btn" data-sh="save">${icon('download')} Save image</button>
+      </div>
+      <button class="btn ghost block" data-sh="text" style="margin-top:6px">Share as text instead</button>`, {
+      onMount: (el) => el.addEventListener('click', async (e) => {
+        const btn = e.target.closest('[data-sh]'); if (!btn) return;
+        const a = btn.dataset.sh;
+        if (a === 'save' || (a === 'image' && !canFiles())) {
+          const l = document.createElement('a'); l.href = url; l.download = imageFileName(m);
+          document.body.appendChild(l); l.click(); l.remove();
+          toast(a === 'image' ? 'Sharing images isn’t supported here — image saved instead' : 'Image saved');
+          return;
+        }
+        if (a === 'image') {
+          try { await navigator.share({ files: [file], title: 'Match result', text }); } catch (err) { /* cancelled */ }
+          return;
+        }
+        try {
+          if (navigator.share) { await navigator.share({ title: 'Match result', text }); return; }
+        } catch (err) { if (err && err.name === 'AbortError') return; }
+        try { await navigator.clipboard.writeText(text); toast('Result copied to clipboard'); }
+        catch (err) { toast('Could not share text'); }
+      })
+    });
   }
   function deleteMatch(id) {
     db.matches = db.matches.filter((m) => m.id !== id);
