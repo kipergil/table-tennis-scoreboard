@@ -579,3 +579,6 @@ details.more[open] summary::before { content: "▾ "; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* Share image preview */
+.share-img { display: block; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 4 / 5; border-radius: 16px; border: 1px solid var(--line-2); background: #0b1020; }
