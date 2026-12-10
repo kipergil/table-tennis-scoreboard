@@ -1,5 +1,5 @@
 /* Offline cache: app shell is cached on first load and served cache-first. */
-const CACHE = 'tt-umpire-v6';
+const CACHE = 'tt-umpire-v7';
 const ASSETS = ['./', './index.html', './help.html', './css/styles.css', './js/engine.js', './js/app.js', './manifest.webmanifest', './icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
@@ -9,7 +9,7 @@ self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
-  if (e.request.method !== 'GET') return;
+  if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return; // e.g. the feedback widget goes straight to the network
   e.respondWith(
     caches.match(e.request, { ignoreSearch: true }).then((hit) => {
       const net = fetch(e.request).then((res) => {

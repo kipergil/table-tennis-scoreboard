@@ -83,6 +83,7 @@
     <a class="chip" href="#offline">Install & offline</a>
     <a class="chip" href="#keys">Shortcuts</a>
     <a class="chip" href="#faq">FAQ</a>
+    <a class="chip" href="#feedback">💬 Feedback</a>
     <a class="chip" href="#support" style="border-color:#ff5e5b;color:#ff5e5b">☕ Support</a>
   </nav>
 
@@ -277,6 +278,14 @@
     <details><summary>No sound or vibration?</summary><p>Check <b>Settings → Sounds / Vibration</b> and your phone's silent switch. iPhones don't support web vibration.</p></details>
   </section>
 
+  <section id="feedback" class="card support">
+    <div style="font-size:34px">💬</div>
+    <h2 style="justify-content:center">Ideas, problems or praise?</h2>
+    <p>Tell me what works, what's missing or what went wrong. I read every message. Leave an email only if you'd like a reply.</p>
+    <button class="btn primary" type="button" data-fb>💬 Send feedback</button>
+    <p class="small muted" style="margin:12px 0 0">Needs an internet connection. Also in the app: home screen, Settings and the scoreboard's More menu.</p>
+  </section>
+
   <section id="support" class="card support">
     <div style="font-size:34px">☕</div>
     <h2 style="justify-content:center">Enjoying TT Umpire?</h2>
@@ -289,5 +298,19 @@
     <a class="btn" href="index.html" style="text-decoration:none">Back to scoreboard</a>
   </div>
 </div>
+  <!-- Feedback widget (https://github.com/kipergil/kipergil.github.io/tree/master/feedback). Needs internet; the app works without it. -->
+  <script defer src="https://kipergil.github.io/feedback/feedback.js?v=1"
+          data-endpoint="https://directus-kips-u25134.vm.elestio.app"
+          data-app="TT Umpire Scoreboard" data-lang="en" data-color="#ff7a1a" data-trigger="none" onerror="window.__fbFailed = true"></script>
+  <script>
+    // Feedback links: open the widget, or explain when it couldn't load (offline).
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('[data-fb]');
+      if (!el) return;
+      e.preventDefault();
+      if (window.AppFeedback) window.AppFeedback.open();
+      else alert('Sending feedback needs an internet connection. Please try again when you are online.');
+    });
+  </script>
 </body>
 </html>

@@ -645,3 +645,11 @@ details.more[open] summary::before { content: "▾ "; }
 .share-img { display: block; width: 100%; max-width: 420px; margin: 0 auto; aspect-ratio: 4 / 5; border-radius: 16px; border: 1px solid var(--line-2); background: #0b1020; }
 
 @media (max-width: 359px) { .toolbar button { font-size: 9.5px; padding: 7px 2px; } }
+
+/* Feedback entry points (widget itself lives in its own shadow DOM) */
+.foot-btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.fb-btn {
+  display: inline-flex; align-items: center; gap: 8px; padding: 12px 18px; border-radius: 14px; font-weight: 750;
+  background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text);
+}
+.mi-emoji { width: 22px; text-align: center; font-size: 17px; line-height: 1; }
