@@ -62,13 +62,14 @@
     <div class="ball"></div>
     <div class="brand">TT UMPIRE · GUIDE</div>
     <h2>Score a match in<br>three taps</h2>
-    <p>New match → Start match → tap the side that won the rally. Everything else is optional.</p>
+    <p>New match → pick the server → Start match → press <b>+</b> for the player who won the rally. Everything else is optional.</p>
     <a class="btn primary lg block" href="index.html#setup" style="text-decoration:none">Start a new match</a>
   </div>
 
   <div class="section-title">Contents</div>
   <nav class="toc">
     <a class="chip" href="#quick">Quick start</a>
+    <a class="chip" href="#views">Simple / Advanced</a>
     <a class="chip" href="#setup">Match setup</a>
     <a class="chip" href="#scoring">Scoring</a>
     <a class="chip" href="#serve">Serve order</a>
@@ -90,15 +91,28 @@
     <ol>
       <li>On the home screen tap <b>New match</b>.</li>
       <li>Enter the player names (optional). Pick a rules preset, e.g. <b>Bo5 · 11</b> (best of 5 games to 11).</li>
-      <li>Choose who serves first, or tap <b>Coin toss</b>.</li>
-      <li>Tap <b>Start match</b>. You can run the 2-minute <b>warm-up</b> timer first.</li>
-      <li>After every rally, <b>tap the half of the screen</b> belonging to the player who won the point.</li>
+      <li>Tap <b>Start match</b>. The scoreboard opens and asks <b>who serves first</b> (in doubles also <b>who receives first</b>). Tap a name, or tap <b>Coin toss</b>.</li>
+      <li>Tap <b>Start match</b> on the scoreboard.</li>
+      <li>After every rally, press the big <b>+</b> under the score of the player who won the point.</li>
     </ol>
     <p class="tip">Hold the phone the way you see the table: the left half is the player on your left. If they're the wrong way round, tap <b>Swap ends</b>.</p>
   </section>
 
+  <section id="views" class="card">
+    <h2><span class="n">2</span>Simple and Advanced view</h2>
+    <p>The app starts in <b>Simple</b> view: names, scores, serve, games won and the big <b>+</b>/<b>−</b> buttons. Everything else is hidden so there's less to tap by mistake.</p>
+    <p>Switch to <b>Advanced</b> any time for cards, time-outs, timers and stopwatches, the expedite system, match details, the full rule options and detailed stats. The switch is on every screen:</p>
+    <ul>
+      <li><b>Home:</b> the Simple / Advanced toggle under the main buttons.</li>
+      <li><b>New match:</b> next to <b>Rules</b>.</li>
+      <li><b>Scoreboard:</b> the <b>Advanced</b> switch in the bottom toolbar (top bar when the phone is sideways).</li>
+      <li><b>Match summary</b> and <b>Settings</b>.</li>
+    </ul>
+    <p class="tip">The choice is remembered. Hidden features keep their rules: for example a match still uses your time-out and expedite settings, you just don't see their controls in Simple view.</p>
+  </section>
+
   <section id="setup" class="card">
-    <h2><span class="n">2</span>Setting up a match</h2>
+    <h2><span class="n">3</span>Setting up a match</h2>
     <h3>Players</h3>
     <ul>
       <li>Choose <b>Singles</b> or <b>Doubles</b> with the small toggle at the top right. Doubles asks for two names per pair.</li>
@@ -111,43 +125,44 @@
       <li><b>Best of</b>: 1, 3, 5, 7 or 9 games. The match is won by the first to win more than half.</li>
       <li><b>Points per game</b>: 11, 21, 15 or 7. Changing it also sets serves per turn (2 for 11, 5 for 21).</li>
       <li><b>Deuce (win by 2)</b>: on by default. Turn it off for golden point, where the first to reach the target wins.</li>
-      <li><b>Change ends</b>, <b>time-outs per side</b>, <b>expedite</b> (and after how many minutes), <b>warm-up</b> and <b>break</b> lengths can all be changed.</li>
+      <li>In <b>Advanced</b> view you can also change <b>serves per turn</b>, <b>change ends</b>, <b>time-outs per side</b>, <b>expedite</b> (and after how many minutes), and the <b>warm-up</b> and <b>break</b> lengths.</li>
     </ul>
     <h3>Match details</h3>
-    <p>Open <b>Match details (optional)</b> to add the event, round, table number and umpire name. They appear on the board, in history and in shared results.</p>
+    <p>In <b>Advanced</b> view, open <b>Match details (optional)</b> to add the event, round, table number and umpire name. They appear on the board, in history and in shared results.</p>
     <p class="tip">The app remembers your last rules, colours, event and table, so the next match on the same table is set up almost instantly.</p>
   </section>
 
   <section id="scoring" class="card">
-    <h2><span class="n">3</span>Scoring points</h2>
+    <h2><span class="n">4</span>Scoring points</h2>
     <div class="gesture">
-      <div><b>Tap</b>Tap a half to add a point</div>
-      <div><b>↓</b>Swipe down to remove a point</div>
-      <div><b>↑</b>Swipe up to add a point</div>
+      <div><b>+</b>Big button under the score adds a point</div>
+      <div><b>−</b>Removes that player's last point</div>
+      <div><b>↶</b>Undo / redo anything</div>
     </div>
     <ul>
-      <li>Each half also has big <b>+</b> and <b>−</b> buttons if you prefer buttons to gestures.</li>
+      <li>Only the <b>+</b> and <b>−</b> buttons change the score. Tapping a player's name or score does nothing, so a stray touch can't add a point.</li>
       <li><b>−</b> removes the <b>last point won by that player</b>, even if the other player has scored since.</li>
       <li>The <b>Undo</b> and <b>Redo</b> arrows at the top step back and forward through <b>everything</b>: points, cards, time-outs, game starts. Undo history survives reloading the page.</li>
       <li>The small number in the coloured box next to the name is <b>games won</b>. The strip under the board lists each game's score.</li>
     </ul>
     <h3>Banners</h3>
     <p><span class="banner deuce">DEUCE</span> &nbsp; <span class="banner gp">GAME POINT</span> &nbsp; <span class="banner mp">MATCH POINT</span> appear automatically under the board so you can call them with confidence.</p>
-    <p class="tip">Prefer no accidental taps? In <b>Settings</b> turn off <b>Tap side to score</b> (then only the + button and swipes add points), or turn on <b>Confirm point removal</b>.</p>
+    <p class="tip">Want an extra safety net? In <b>Settings</b> turn on <b>Confirm point removal</b>.</p>
   </section>
 
   <section id="serve" class="card">
-    <h2><span class="n">4</span>Serve order</h2>
+    <h2><span class="n">5</span>Serve order</h2>
     <ul>
       <li>The glowing ball <span class="demo-serve"><i class="srv-ball"></i></span> next to a name shows who serves next.</li>
       <li>The dots <span class="demo-dots"><i class="on"></i><i></i></span> under the score show which serve of the turn it is (1st or 2nd).</li>
       <li>Service passes every <b>2 points</b> (or whatever you chose), and every point once the score reaches <b>10–10</b> or the expedite system is active.</li>
-      <li>In the next game, the player who received first serves first. This is automatic.</li>
+      <li><b>Before the match</b> the scoreboard asks who serves first. Tap a player (the ball moves to them) or use <b>Coin toss</b>. Nothing is assumed: player A doesn't serve by default once you've picked.</li>
+      <li><b>Before each later game</b> you choose again. The player due to serve by the rules (the one who received first in the previous game) is selected and marked <b>by rule</b>, so usually you just tap <b>Start game</b>. If you pick the other player, a note reminds you of the rule.</li>
     </ul>
   </section>
 
   <section id="games" class="card">
-    <h2><span class="n">5</span>Between games & changing ends</h2>
+    <h2><span class="n">6</span>Between games & changing ends</h2>
     <ul>
       <li>When a game ends you'll see the result card with the <b>1-minute break</b> countdown already running.</li>
       <li>If <b>Change ends</b> is on, the two halves of the board swap automatically to match the players' new positions.</li>
@@ -157,37 +172,37 @@
   </section>
 
   <section id="doubles" class="card">
-    <h2><span class="n">6</span>Doubles</h2>
+    <h2><span class="n">7</span>Doubles</h2>
     <ul>
-      <li>At setup choose the <b>first server</b> and the <b>first receiver</b>.</li>
+      <li>Before the first game, tap the <b>first server</b> (any of the four players). The <b>receiving pair decides who receives first</b>, so tap their choice under <b>Who receives first?</b></li>
       <li>On the board the server has the ball <span class="demo-serve"><i class="srv-ball"></i></span>, the receiver has an <span class="rcv-tag">RCV</span> tag and the other two names are dimmed. The rotation (A1→B1→A2→B2) is handled for you.</li>
-      <li>At the start of each later game you choose <b>which player of the serving pair</b> serves first. The app works out the receiver (the player who served to them in the previous game).</li>
+      <li>Before each later game, the pair due to serve <b>chooses which of them serves first</b>. The receiver then follows the ITTF rule: the player who served to that server in the previous game. The card tells you who it is.</li>
       <li>In the deciding game the receiving pair switches receiving order at 5 points. This is automatic too.</li>
     </ul>
   </section>
 
   <section id="timers" class="card">
-    <h2><span class="n">7</span>Timers & stopwatches</h2>
-    <p>The clock bar under the title always shows <b>Match</b> and <b>Game</b> time plus the <b>Expedite</b> countdown. Any running countdown (break, time-out, medical, custom) appears there too. Tap any clock, or the <b>Timers</b> button, to open the timer panel.</p>
+    <h2><span class="n">8</span>Timers & stopwatches</h2>
+    <p>Timers are part of <b>Advanced</b> view. The clock bar under the title shows <b>Match</b> and <b>Game</b> time plus the <b>Expedite</b> countdown. Any running countdown (break, time-out, medical, custom) appears there too. Tap any clock, or the <b>Timers</b> button, to open the timer panel.</p>
     <ul>
       <li>Built-in: Match, Game, Expedite (10 min), Warm-up (2 min), Break (1 min), Time-out (1 min), Medical (10 min).</li>
       <li>Every timer has <b>start/pause</b> and <b>reset</b>. When a countdown finishes you get an alarm, a vibration and a red flash.</li>
       <li>Add your own: type a label (e.g. "Ball change") and tap <b>Stopwatch</b> or a duration (30 s – 15 min). Add as many as you need.</li>
-      <li>The home screen also has a separate <b>Stopwatches</b> page, not tied to any match. Use it for practice drills, other tables or warm-up blocks.</li>
+      <li>In Advanced view the home screen also has a separate <b>Timers</b> page, not tied to any match. Use it for practice drills, other tables or warm-up blocks.</li>
       <li>Timers keep running correctly if you lock the phone, switch apps or reload the page.</li>
     </ul>
   </section>
 
   <section id="cards" class="card">
-    <h2><span class="n">8</span>Cards & time-outs</h2>
-    <p>Tap the <b>card</b> button on a player's half. Choose <b>Player</b> (or the individual player in doubles) or <b>Coach</b>, then the card. The next card in the sequence is highlighted for you.</p>
+    <h2><span class="n">9</span>Cards & time-outs</h2>
+    <p>Switch to <b>Advanced</b>, then tap the small <b>card</b> button next to a player's name. Choose <b>Player</b> (or the individual player in doubles) or <b>Coach</b>, then the card. The next card in the sequence is highlighted for you.</p>
     <div>
       <div class="cardrow"><i class="big-card Y"></i><div><b>Yellow</b> — warning. No points.</div></div>
       <div class="cardrow"><i class="big-card YR1"></i><div><b>Yellow + Red (1)</b> — 1 penalty point to the opponent.</div></div>
       <div class="cardrow"><i class="big-card YR2"></i><div><b>Yellow + Red (2)</b> — 2 penalty points to the opponent.</div></div>
       <div class="cardrow"><i class="big-card R"></i><div><b>Red</b> — referred to the referee. Use <b>Disqualify</b> in the same panel if the referee awards the match.</div></div>
       <div class="cardrow"><i class="big-card CY"></i><div><b>Coach yellow / red</b> — warning, then the coach is sent away. No points.</div></div>
-      <div class="cardrow"><i class="big-card W"></i><div><b>White (time-out)</b> — tap the <b>T</b> button on the player's half. Starts the 1-minute time-out timer and pauses the expedite clock.</div></div>
+      <div class="cardrow"><i class="big-card W"></i><div><b>White (time-out)</b> — tap the small <b>T</b> button next to the player's name. Starts the 1-minute time-out timer and pauses the expedite clock.</div></div>
     </div>
     <ul>
       <li>Penalty points are added to the score automatically and can end a game. Points still owed when a game ends are added at the start of the next game.</li>
@@ -197,17 +212,17 @@
   </section>
 
   <section id="expedite" class="card">
-    <h2><span class="n">9</span>Expedite system</h2>
+    <h2><span class="n">10</span>Expedite system</h2>
     <ul>
       <li>The <b>Expedite</b> countdown starts with each game. When it reaches 0:00 the app asks whether to activate expedite. It warns you if both players have 9 or more points, when expedite shouldn't be introduced.</li>
-      <li>You can also activate it any time with the <b>⚡ Expedite</b> button.</li>
+      <li>You can also activate it any time with the <b>⚡ Expedite</b> button. Both need <b>Advanced</b> view; in Simple view the app doesn't interrupt you.</li>
       <li>Once active, service alternates every point for the rest of the match and an <span class="banner exp">EXPEDITE</span> banner shows.</li>
       <li>A purple <b>Returns</b> button appears in the centre: tap it for each good return by the receiver. At <b>13</b> the point is given to the receiver automatically. The counter resets after every point.</li>
     </ul>
   </section>
 
   <section id="ending" class="card">
-    <h2><span class="n">10</span>Ending, pausing & leaving a match</h2>
+    <h2><span class="n">11</span>Ending, pausing & leaving a match</h2>
     <ul>
       <li>A match ends automatically when someone wins enough games. You'll see the winner and options for <b>Summary</b>, <b>Share</b>, <b>Rematch</b> and <b>New match</b>.</li>
       <li><b>More → Retirement / walkover</b> ends the match early and records the reason.</li>
@@ -217,7 +232,7 @@
   </section>
 
   <section id="history" class="card">
-    <h2><span class="n">11</span>History, stats & backup</h2>
+    <h2><span class="n">12</span>History, stats & backup</h2>
     <ul>
       <li><b>History</b> lists every match grouped by day. Filter by <b>Live</b> or <b>Finished</b>, and search by player, event or table.</li>
       <li>Each summary shows game scores and durations, a <b>momentum chart</b> per game, points won on serve and receive, longest run, penalty points, time-outs and every card.</li>
@@ -228,7 +243,7 @@
   </section>
 
   <section id="offline" class="card">
-    <h2><span class="n">12</span>Install & use offline</h2>
+    <h2><span class="n">13</span>Install & use offline</h2>
     <ul>
       <li><b>iPhone / iPad (Safari):</b> Share → <b>Add to Home Screen</b>.</li>
       <li><b>Android (Chrome):</b> ⋮ menu → <b>Install app</b> / <b>Add to Home screen</b>.</li>
@@ -239,7 +254,7 @@
   </section>
 
   <section id="keys" class="card">
-    <h2><span class="n">13</span>Keyboard shortcuts</h2>
+    <h2><span class="n">14</span>Keyboard shortcuts</h2>
     <p>Handy on a tablet with a keyboard, or on a laptop driving a big screen.</p>
     <ul>
       <li><span class="kbd">←</span> / <span class="kbd">A</span> point to the left side · <span class="kbd">→</span> / <span class="kbd">L</span> point to the right side</li>
@@ -253,7 +268,8 @@
   <section id="faq" class="card faq">
     <h2><span class="n">?</span>FAQ</h2>
     <details><summary>I tapped the wrong side. How do I fix it?</summary><p>Press <b>Undo</b> at the top, or press <b>−</b> on the side that wrongly got the point.</p></details>
-    <details><summary>The server shown is wrong.</summary><p>Check the first server chosen at setup. If players started with the wrong server, undo back to the start, or start a rematch with the correct server. The service order is always worked out from the points played.</p></details>
+    <details><summary>The server shown is wrong.</summary><p>Before the first point you can still tap a different server on the start card. After that, undo back to the start (the start card comes back) and pick the right player. Between games you can pick any server before tapping <b>Start game</b>.</p></details>
+    <details><summary>Where did the cards and timers go?</summary><p>They're in <b>Advanced</b> view. Flip the <b>Advanced</b> switch in the scoreboard toolbar, or the toggle on the home screen.</p></details>
     <details><summary>The players are on the wrong sides.</summary><p>Tap <b>Swap ends</b>. It only changes the display; scores aren't affected.</p></details>
     <details><summary>Can I score two tables at once?</summary><p>Yes. Leave one match with the back arrow; it stays <b>Live</b> on the home screen. Start or resume another, and switch between them any time. Each match keeps its own clocks and undo history.</p></details>
     <details><summary>Will I lose my matches if I close the browser?</summary><p>No. Everything is saved after every action. Only clearing the browser's site data deletes it, so use <b>Export</b> for backups.</p></details>

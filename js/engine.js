@@ -285,20 +285,49 @@
     return teamOf(g.order[1]);
   }
 
-  /** Starts the next game. `server` is required for doubles (any player of the serving pair). */
-  function startNextGame(m, server) {
-    if (m.status !== 'break') return;
+  /**
+   * Service order for the next game.
+   * By rule the side that received first in the previous game serves first. `server` may override
+   * that (any player). In doubles, when the rule side serves, the first receiver is the player who
+   * served to the chosen server in the previous game (ITTF 2.13.3); otherwise `receiver` (or the
+   * first player of the other pair) receives.
+   */
+  function nextGameOrder(m, server, receiver) {
     const prev = currentGame(m);
-    let order;
+    const st = teamOf(prev.order[1]);
     if (!isDoubles(m)) {
-      order = [prev.order[1], prev.order[0]];
-    } else {
-      const st = teamOf(prev.order[1]);
-      if (!server || teamOf(server) !== st) server = prev.order[1];
-      const idx = prev.order.indexOf(server);
-      const receiver = prev.order[(idx + 3) % 4]; // the player who served to them
-      order = [server, receiver, partnerOf(server), partnerOf(receiver)];
+      if (!server) server = prev.order[1];
+      return [server, other(teamOf(server)) + '-0'];
     }
+    if (!server) server = prev.order[1];
+    if (teamOf(server) === st) {
+      const idx = prev.order.indexOf(server);
+      const rcv = prev.order[(idx + 3) % 4]; // the player who served to them
+      return [server, rcv, partnerOf(server), partnerOf(rcv)];
+    }
+    if (!receiver || teamOf(receiver) === teamOf(server)) receiver = other(teamOf(server)) + '-0';
+    return [server, receiver, partnerOf(server), partnerOf(receiver)];
+  }
+
+  /** Before the first point: choose who serves (and, in doubles, who receives) first. */
+  function setFirstServe(m, server, receiver) {
+    const g = currentGame(m);
+    if (m.status !== 'ready' || g.points.length) return false;
+    if (!receiver || teamOf(receiver) === teamOf(server)) {
+      const cur = g.order[1];
+      receiver = cur && teamOf(cur) !== teamOf(server) ? cur : other(teamOf(server)) + '-0';
+    }
+    if (!isDoubles(m)) receiver = other(teamOf(server)) + '-0';
+    m.firstServer = server; m.firstReceiver = receiver;
+    g.order = initialOrder(m, server, receiver);
+    touch(m);
+    return true;
+  }
+
+  /** Starts the next game, optionally overriding who serves (and receives) first. */
+  function startNextGame(m, server, receiver) {
+    if (m.status !== 'break') return;
+    const order = nextGameOrder(m, server, receiver);
     const g = newGame(order);
     g.startedAt = Date.now();
     if (m.expedite) g.expediteAt = 0;
@@ -432,7 +461,7 @@
     makeTimer, tElapsed, tValue, tStart, tPause, tReset, getTimer,
     createMatch, currentGame, score, gamesWon, gamesToWin, isGameOver, isDoubles, isDecidingGame,
     playerName, teamName, serveInfo, gameState, startMatch, addPoint, removePoint,
-    nextServingTeam, startNextGame, canExpedite, activateExpedite, addCard, suggestCard,
+    nextServingTeam, nextGameOrder, setFirstServe, startNextGame, canExpedite, activateExpedite, addCard, suggestCard,
     useTimeout, finishMatch, stats, summaryText
   };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
