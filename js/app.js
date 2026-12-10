@@ -25,6 +25,13 @@
   const fmtDate = (t) => new Date(t).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' +
     new Date(t).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
 
+  // Feedback widget is loaded from kipergil.github.io (see index.html); it needs internet.
+  function openFeedback() {
+    save();
+    if (window.AppFeedback) return window.AppFeedback.open();
+    toast(navigator.onLine === false || window.__fbFailed ? 'Sending feedback needs an internet connection — try again when you’re online' : 'Feedback form is still loading — try again in a moment', 3200);
+  }
+
   let toastTimer;
   function toast(msg, ms) {
     const el = $('#toast');
@@ -38,7 +45,7 @@
   const KEY = 'ttsb.v1';
   const DEFAULT_PREFS = {
     sound: true, vibrate: true, keepAwake: true, theme: 'dark',
-    tapToScore: true, swipe: true, towelHints: true, confirmMinus: false
+    towelHints: true, confirmMinus: false, advanced: false
   };
   let db = load();
   function load() {
@@ -276,19 +283,21 @@
         <p>Scores, service order, timers, cards & full match history — works offline.</p>
         <button class="btn primary lg block" data-act="new-match">${icon('plus')} New match</button>
       </div>
-      <div class="quick">
+      <div class="quick ${adv() ? '' : 'q3'}">
         <button data-act="go" data-to="history">${icon('history')}History</button>
-        <button data-act="go" data-to="timers">${icon('timer')}Timers</button>
+        ${adv() ? `<button data-act="go" data-to="timers">${icon('timer')}Timers</button>` : ''}
         <button data-act="help">${icon('help')}How to use</button>
         <button data-act="go" data-to="settings">${icon('gear')}Settings</button>
       </div>
+      <div class="mode-row"><div class="tr-text"><b>${adv() ? 'Advanced view' : 'Simple view'}</b><span>${adv() ? 'Cards, time-outs, timers, expedite and full stats are shown.' : 'Just scores and serve. Switch on for cards, timers and more.'}</span></div>${modeSeg()}</div>
       ${live.length ? `<div class="section-title">Matches in progress</div>${live.map(matchItem).join('')}` : ''}
       <div class="section-title">Recent results</div>
       ${done.length ? done.map(matchItem).join('') + (db.matches.length > 5 ? `<button class="btn block ghost" data-act="go" data-to="history">See all history</button>` : '')
         : '<div class="empty">No finished matches yet.<br>Start a new match to begin scoring.<br><a href="help.html" style="color:var(--accent)">Read the quick guide →</a></div>'}
       <div class="home-foot">
-        <p class="muted small">Free, no ads, works offline. Find it useful?</p>
-        <a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Buy @kipergil a coffee</a>
+        <p class="muted small">Free, no ads, works offline. Find it useful, or have an idea?</p>
+        <div class="foot-btns"><a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Buy @kipergil a coffee</a>
+        <button class="fb-btn" data-act="feedback">💬 Send feedback</button></div>
       </div>
     </div>`;
   }
@@ -335,6 +344,9 @@
   }
   const seg = (name, opts, cur) => `<div class="seg">${opts.map(([v, l]) =>
     `<button type="button" class="${String(v) === String(cur) ? 'on' : ''}" data-act="set" data-k="${name}" data-v="${v}">${l}</button>`).join('')}</div>`;
+  const adv = () => !!db.prefs.advanced;
+  const modeSeg = () => `<div class="seg seg-sm mode-seg" role="group" aria-label="View">${[[0, 'Simple'], [1, 'Advanced']].map(([v, l]) =>
+    `<button type="button" class="${+adv() === v ? 'on' : ''}" aria-pressed="${+adv() === v}" data-act="mode" data-v="${v}">${l}</button>`).join('')}</div>`;
   const toggle = (k, on, title, sub) => `<div class="toggle-row"><div class="tr-text"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>
     <label class="switch"><input type="checkbox" data-act="set-check" data-k="${k}" ${on ? 'checked' : ''}><span></span></label></div>`;
   const stepper = (k, v, title, sub, unit) => `<div class="toggle-row"><div class="tr-text"><b>${title}</b>${sub ? `<span>${sub}</span>` : ''}</div>
@@ -359,9 +371,6 @@
       const t = +pid[0], p = +pid[2];
       return esc(s.teams[t].players[p] || (dbl ? (t ? 'B' : 'A') + (p + 1) : 'Player ' + (t ? 'B' : 'A')));
     };
-    const serverTeam = +s.firstServer[0];
-    const serverOpts = dbl ? ['0-0', '0-1', '1-0', '1-1'] : ['0-0', '1-0'];
-    const recvOpts = dbl ? [(1 - serverTeam) + '-0', (1 - serverTeam) + '-1'] : [];
     app.innerHTML = `<div class="page">
       <div class="page-head"><button class="icon-btn" data-act="go" data-to="home" aria-label="Back">${icon('back')}</button><h1>New match</h1>
         <div class="seg seg-sm" role="group" aria-label="Match type">${[['singles', 'Singles'], ['doubles', 'Doubles']].map(([v, l]) =>
@@ -369,34 +378,23 @@
       ${teamBox(0)}<div class="vs">VS</div>${teamBox(1)}
       <datalist id="names">${knownNames().map((n) => `<option value="${esc(n)}">`).join('')}</datalist>
 
-      <div class="section-title">Rules</div>
+      <div class="section-title st-row"><span>Rules</span>${modeSeg()}</div>
       <div class="field"><div class="chips presets" role="group" aria-label="Rule presets">${Object.keys(PRESETS).map((k) => `<button type="button" class="chip ${pk === k ? 'on' : ''}" aria-pressed="${pk === k}" title="${PRESETS[k].title}" aria-label="${PRESETS[k].title}" data-act="preset" data-k="${k}">${PRESETS[k].label}</button>`).join('')}</div></div>
       <div class="card">
         <div class="field"><label>Best of (games)</label>${seg('bestOf', [[1, '1'], [3, '3'], [5, '5'], [7, '7'], [9, '9']], c.bestOf)}</div>
         <div class="field"><label>Points per game</label>${seg('points', [[11, '11'], [21, '21'], [15, '15'], [7, '7']], c.points)}</div>
         ${toggle('deuce', c.deuce, 'Deuce (win by 2)', c.deuce ? `At ${c.points - 1}–${c.points - 1} play continues until a 2-point lead; serve alternates every point` : `Golden point: first to ${c.points} wins`)}
-        ${stepper('servesPerTurn', c.servesPerTurn, 'Serves per turn', 'Service passes after this many points')}
+        ${adv() ? `${stepper('servesPerTurn', c.servesPerTurn, 'Serves per turn', 'Service passes after this many points')}
         ${toggle('changeEnds', c.changeEnds, 'Change ends', `After each game and at ${Math.floor(c.points / 2)} points in the deciding game`)}
         ${stepper('timeouts', c.timeouts, 'Time-outs per side', 'White card · 1 minute each')}
         ${toggle('expedite', c.expedite, 'Expedite system', `Introduced after ${c.expediteMin} minutes of play in a game`)}
         ${c.expedite ? stepper('expediteMin', c.expediteMin, 'Expedite after', '', ' min') : ''}
         ${stepper('warmupSec', c.warmupSec / 60, 'Warm-up', '', ' min')}
-        ${stepper('breakSec', c.breakSec, 'Break between games', '', ' s')}
+        ${stepper('breakSec', c.breakSec, 'Break between games', '', ' s')}` : `<p class="muted small" style="margin:10px 0 0">Switch to <b>Advanced</b> for serves per turn, change ends, time-outs, expedite, warm-up and break settings.</p>`}
       </div>
+      <p class="muted small" style="margin:4px 2px 12px"><i class="srv-ball" style="display:inline-block;vertical-align:-1px"></i> You'll choose who serves${dbl ? ' and who receives' : ''} first on the scoreboard, just before the match starts.</p>
 
-      <div class="section-title">First service</div>
-      <div class="card">
-        <div class="label" style="margin-bottom:8px">${dbl ? 'First server' : 'Who serves first?'}</div>
-        <div class="serve-pick">${serverOpts.map((pid) => `<button type="button" class="${s.firstServer === pid ? 'on' : ''}" style="--team:${s.teams[+pid[0]].color}" data-act="first-server" data-v="${pid}">${s.firstServer === pid ? '<i class="srv-ball" style="font-size:18px"></i>' : ''}${nm(pid)}</button>`).join('')}</div>
-        ${dbl ? `<div class="label" style="margin:14px 0 8px">First receiver</div>
-        <div class="serve-pick">${recvOpts.map((pid) => `<button type="button" class="${s.firstReceiver === pid ? 'on' : ''}" style="--team:${s.teams[+pid[0]].color}" data-act="first-receiver" data-v="${pid}">${nm(pid)}</button>`).join('')}</div>` : ''}
-        <div style="text-align:center;margin-top:14px">
-          <div class="coin" id="coin">${s.toss === null ? '?' : (s.toss ? 'B' : 'A')}</div>
-          <button type="button" class="btn ghost" data-act="toss" style="margin-top:6px">Coin toss</button>
-        </div>
-      </div>
-
-      <details class="more" ${s.event || s.table ? 'open' : ''}><summary>Match details (optional)</summary>
+      ${adv() ? '' : '<!--'}<details class="more" ${s.event || s.table ? 'open' : ''}><summary>Match details (optional)</summary>
         <div class="card">
           <div class="field"><label>Event / tournament</label><input data-act="meta" data-k="event" value="${esc(s.event)}" placeholder="e.g. Club Championship" maxlength="60"></div>
           <div class="row">
@@ -405,7 +403,7 @@
           </div>
           <div class="field"><label>Umpire</label><input data-act="meta" data-k="umpire" value="${esc(s.umpire)}" placeholder="Your name" maxlength="40"></div>
         </div>
-      </details>
+      </details>${adv() ? '' : '-->'}
     </div>
     <div class="sticky-cta"><div class="inner"><button class="btn primary lg" data-act="start-match">${icon('play')} Start match</button></div></div>`;
   }
@@ -426,20 +424,6 @@
     const lim = { servesPerTurn: [1, 10, 1], timeouts: [0, 3, 1], expediteMin: [1, 30, 1], warmupSec: [0, 600, 60], breakSec: [0, 300, 15] }[k];
     c[k] = Math.max(lim[0], Math.min(lim[1], c[k] + d * lim[2]));
   }
-  function doToss() {
-    const coin = $('#coin');
-    const r = Math.random() < 0.5 ? 0 : 1;
-    setup.toss = r;
-    if (coin) { coin.classList.remove('spin'); void coin.offsetWidth; coin.classList.add('spin'); coin.textContent = '?'; }
-    beep(700, 0.05); beep(900, 0.05, 0.3); beep(1200, 0.12, 0.8);
-    setTimeout(() => {
-      setup.firstServer = r + '-0';
-      setup.firstReceiver = (1 - r) + '-0';
-      const nm = setup.teams[r].players[0] || ('Player ' + (r ? 'B' : 'A'));
-      renderSetup();
-      toast(`${nm} wins the toss`);
-    }, 900);
-  }
   function startFromSetup() {
     const s = setup;
     const m = TT.createMatch({
@@ -455,6 +439,7 @@
 
   /* ================= BOARD ================= */
   let lastScored = null;
+  let nextPick = null; // server chosen on the between-games screen
   const boardMatch = () => (view.name === 'board' ? getMatch(view.id) : null);
 
   function clockChip(m, id, extraCls) {
@@ -506,17 +491,18 @@
         return `<div class="pname ${dbl && !isS && !isR ? 'dim' : ''}">${isS ? '<i class="srv-ball"></i>' : ''}<span class="n">${esc(p)}</span>${isR ? '<span class="rcv-tag">RCV</span>' : ''}</div>`;
       }).join('');
       const cards = m.cards.filter((c) => c.team === t && c.type !== 'W').map((c) => `<i class="mini-card ${c.type}" title="${TT.CARD_TYPES[c.type].label}"></i>`).join('');
-      const tos = cfg.timeouts > 0 ? Array.from({ length: cfg.timeouts }, (_, i) => `<span class="to-badge ${i < m.timeoutsUsed[t] ? 'used' : ''}">T</span>`).join('') : '';
+      const tos = adv() && cfg.timeouts > 0 ? Array.from({ length: cfg.timeouts }, (_, i) => `<span class="to-badge ${i < m.timeoutsUsed[t] ? 'used' : ''}">T</span>`).join('') : '';
       const dots = serving ? `<div class="serve-dots">${Array.from({ length: si.spt }, (_, i) => `<i class="${i < si.serveNo ? 'on' : ''}"></i>`).join('')}</div>` : '';
       return `<section class="side ${inPlay ? '' : 'locked'}" data-team="${t}" data-pos="${pos}" style="--team:${T.color}" aria-label="${esc(TT.teamName(m, t))}">
-        <div class="side-head"><div class="sh-top"><div class="names">${names}</div><div class="games-won num" title="Games won">${won[t]}</div></div><div class="badges">${tos}${cards}</div></div>
+        <div class="side-head"><div class="sh-top"><div class="names">${names}</div><div class="games-won num" title="Games won">${won[t]}</div></div>
+          <div class="badges">${tos}${cards}${adv() ? `<span class="side-tools">
+            <button class="sm" data-act="cards" data-team="${t}" aria-label="Cards for ${esc(TT.teamName(m, t))}">${icon('card')}</button>
+            ${cfg.timeouts > 0 ? `<button class="sm" data-act="timeout" data-team="${t}" aria-label="Time-out for ${esc(TT.teamName(m, t))}" ${m.timeoutsUsed[t] >= cfg.timeouts || !inPlay ? 'disabled' : ''}><b>T</b></button>` : ''}</span>` : ''}</div></div>
         <div class="score-wrap">
           <div class="score ${lastScored === t ? 'bump' : ''}" data-score="${t}">${sc[t]}</div>${dots}</div>
         <div class="side-actions">
-          <button class="minus" data-act="minus" data-team="${t}" aria-label="Remove point">${icon('minus')}</button>
-          <button class="sm" data-act="cards" data-team="${t}" aria-label="Cards">${icon('card')}</button>
-          ${cfg.timeouts > 0 ? `<button class="sm" data-act="timeout" data-team="${t}" aria-label="Time-out" ${m.timeoutsUsed[t] >= cfg.timeouts || !inPlay ? 'disabled' : ''}><b>T</b></button>` : '<span></span>'}
-          <button class="plus" data-act="plus" data-team="${t}" aria-label="Add point" ${inPlay ? '' : 'disabled'}>${icon('plus')}</button>
+          <button class="minus" data-act="minus" data-team="${t}" aria-label="Remove point from ${esc(TT.teamName(m, t))}" ${m.status === 'ready' ? 'disabled' : ''}>${icon('minus')}</button>
+          <button class="plus" data-act="plus" data-team="${t}" aria-label="Add point to ${esc(TT.teamName(m, t))}" ${m.status === 'playing' ? '' : 'disabled'}>${icon('plus')}</button>
         </div></section>`;
     };
 
@@ -540,11 +526,11 @@
     const meta = [m.event, m.round, m.table ? 'Table ' + m.table : ''].filter(Boolean).join(' · ');
     const h = hist(m.id);
     const tools = `<button data-act="swap" aria-label="Swap ends">${icon('swap')}<span>Swap ends</span></button>
-        <button data-act="timers" aria-label="Timers">${icon('timer')}<span>Timers</span></button>
-        <button data-act="expedite" aria-label="Expedite" class="${m.expedite ? 'hot' : ''}">${icon('bolt')}<span>Expedite</span></button>
-        <button data-act="summary" aria-label="Stats">${icon('chart')}<span>Stats</span></button>
+        ${adv() ? `<button data-act="timers" aria-label="Timers">${icon('timer')}<span>Timers</span></button>
+        <button data-act="expedite" aria-label="Expedite" class="${m.expedite ? 'hot' : ''}">${icon('bolt')}<span>Expedite</span></button>` : ''}
+        <button data-act="mode" data-v="${adv() ? 0 : 1}" class="mode-btn ${adv() ? 'on' : ''}" role="switch" aria-checked="${adv()}" aria-label="Advanced features"><i class="mini-switch"></i><span>Advanced</span></button>
         <button data-act="more" aria-label="More">${icon('dots')}<span>More</span></button>`;
-    app.innerHTML = `<div class="board" id="board">
+    app.innerHTML = `<div class="board ${adv() ? 'adv' : 'simple'}" id="board">
       <header class="topbar">
         <button class="icon-btn" data-act="go" data-to="home" aria-label="Home">${icon('back')}</button>
         <div class="tb-center"><div class="tb-title">${m.status === 'finished' ? 'Final' : 'Game ' + (gi + 1)} <span>· Bo${cfg.bestOf} · ${cfg.points} pts${cfg.deuce ? '' : ' · no deuce'}</span></div>
@@ -553,10 +539,10 @@
         <button class="icon-btn" data-act="undo" aria-label="Undo" ${h.u.length ? '' : 'disabled'}>${icon('undo')}</button>
         <button class="icon-btn" data-act="redo" aria-label="Redo" ${h.r.length ? '' : 'disabled'}>${icon('redo')}</button>
       </header>
-      <div class="clockbar" id="clockbar"></div>
+      ${adv() ? '<div class="clockbar" id="clockbar"></div>' : ''}
       <main class="courts">
         ${side(left, 'left')}${side(1 - left, 'right')}
-        <div class="mid-clock">${clockChip(m, 'match')}${clockChip(m, 'game')}${TT.getTimer(m, 'expedite') && !m.expedite ? clockChip(m, 'expedite') : ''}</div>
+        <div class="mid-clock">${adv() ? '' : '<!--'}${clockChip(m, 'match')}${clockChip(m, 'game')}${TT.getTimer(m, 'expedite') && !m.expedite ? clockChip(m, 'expedite') : ''}${adv() ? '' : '-->'}</div>
         ${returnsBtn}
         ${overlayHTML(m)}
       </main>
@@ -573,14 +559,20 @@
     if (m.status === 'ready') {
       const si = TT.serveInfo(m);
       const wu = TT.getTimer(m, 'warmup');
+      const dbl = TT.isDoubles(m);
+      const pbtn = (pid, act, on) => `<button class="pick ${on ? 'on' : ''}" style="--team:${m.teams[+pid[0]].color}" data-act="${act}" data-v="${pid}" aria-pressed="${on}">${act === 'pick-server' ? '<i class="srv-ball"></i>' : '<i class="rcv-dot"></i>'}<span>${esc(TT.playerName(m, pid))}</span></button>`;
+      const servers = dbl ? ['0-0', '0-1', '1-0', '1-1'] : ['0-0', '1-0'];
+      const rt = 1 - TT.teamOf(si.server);
       return `<div class="overlay"><div class="ov-card">
-        <div class="muted small">${TT.isDoubles(m) ? 'Doubles' : 'Singles'} · Best of ${m.config.bestOf}</div>
-        <h3>${esc(TT.teamName(m, 0))} <span class="muted">vs</span> ${esc(TT.teamName(m, 1))}</h3>
-        <p class="muted" style="margin:6px 0 0"><i class="srv-ball" style="display:inline-block;vertical-align:-1px"></i> ${esc(TT.playerName(m, si.server))} serves${TT.isDoubles(m) ? ' to ' + esc(TT.playerName(m, si.receiver)) : ''}</p>
-        ${wu && wu.dur ? `<div class="big num" data-tv="m:warmup">${fmt(TT.tValue(wu), true)}</div>
-        <button class="btn block" data-act="tgl-timer" data-tid="m:warmup">${wu.run ? icon('pause') + ' Pause warm-up' : icon('play') + ' Start warm-up'}</button>` : ''}
-        <div class="btns"><button class="btn primary lg" data-act="start">${icon('play')} Start match</button></div>
-        <p class="muted small" style="margin-bottom:0">Tip: tap a side to score, swipe down on it to remove a point.</p>
+        <div class="muted small">${dbl ? 'Doubles' : 'Singles'} · Best of ${m.config.bestOf} · ${m.config.points} pts</div>
+        <h3 class="ov-vs">${esc(TT.teamName(m, 0))} <span class="muted">vs</span> ${esc(TT.teamName(m, 1))}</h3>
+        <div class="pick-label"><span>Who serves first?</span><button class="toss-btn" data-act="toss-board">🪙 Coin toss</button></div>
+        <div class="pick-grid">${servers.map((pid) => pbtn(pid, 'pick-server', pid === si.server)).join('')}</div>
+        ${dbl ? `<div class="pick-label"><span>Who receives first? <span class="muted">(${esc(TT.teamName(m, rt))} choose)</span></span></div>
+        <div class="pick-grid">${[rt + '-0', rt + '-1'].map((pid) => pbtn(pid, 'pick-receiver', pid === si.receiver)).join('')}</div>` : ''}
+        <div class="btns stick"><button class="btn primary lg" data-act="start">${icon('play')} Start match</button></div>
+        ${adv() && wu && wu.dur ? `<div class="wu-row"><span class="muted small">Warm-up</span> <b class="num" data-tv="m:warmup">${fmt(TT.tValue(wu), true)}</b>
+        <button class="btn sm-btn" data-act="tgl-timer" data-tid="m:warmup">${wu.run ? icon('pause') + ' Pause' : icon('play') + ' Start'}</button></div>` : ''}
       </div></div>`;
     }
     if (m.status === 'break') {
@@ -589,14 +581,19 @@
       const w = g.winner;
       const br = TT.getTimer(m, 'break');
       const nt = TT.nextServingTeam(m);
-      let serverPick = '';
-      if (TT.isDoubles(m)) {
-        serverPick = `<div class="label" style="margin-top:12px">Who serves first for ${esc(TT.teamName(m, nt))}?</div>
-          <div class="btns two">${[0, 1].map((j) => `<button class="btn" style="border-color:${m.teams[nt].color}" data-act="next-game" data-server="${nt}-${j}"><i class="srv-ball"></i> ${esc(m.teams[nt].players[j])}</button>`).join('')}</div>`;
-      } else {
-        serverPick = `<div class="btns"><button class="btn primary lg" data-act="next-game">${icon('play')} Start game ${gi + 2}</button></div>
-          <p class="muted small" style="margin:8px 0 0"><i class="srv-ball" style="display:inline-block"></i> ${esc(TT.teamName(m, nt))} serves first</p>`;
-      }
+      if (!nextPick || nextPick.id !== m.id || nextPick.gi !== gi) nextPick = { id: m.id, gi, server: null, receiver: null };
+      const ord = TT.nextGameOrder(m, nextPick.server, nextPick.receiver);
+      const dbl = TT.isDoubles(m);
+      const servers = dbl ? [nt + '-0', nt + '-1', (1 - nt) + '-0', (1 - nt) + '-1'] : [nt + '-0', (1 - nt) + '-0'];
+      const ruleTeam = (pid) => TT.teamOf(pid) === nt;
+      const pbtn = (pid, act, on, note) => `<button class="pick ${on ? 'on' : ''}" style="--team:${m.teams[+pid[0]].color}" data-act="${act}" data-v="${pid}" aria-pressed="${on}">${act === 'pick-next-server' ? '<i class="srv-ball"></i>' : '<i class="rcv-dot"></i>'}<span>${esc(TT.playerName(m, pid))}</span>${note ? `<small>${note}</small>` : ''}</button>`;
+      const overrideTeam = TT.teamOf(ord[0]) !== nt;
+      const serverPick = `<div class="pick-label">Who serves first in game ${gi + 2}?</div>
+        <div class="pick-grid">${servers.map((pid) => pbtn(pid, 'pick-next-server', pid === ord[0], !dbl && ruleTeam(pid) ? 'by rule' : '')).join('')}</div>
+        ${dbl && !overrideTeam ? `<p class="muted small" style="margin:6px 0 0">${esc(TT.teamName(m, nt))} choose their server. ${esc(TT.playerName(m, ord[1]))} receives (the player who served to ${esc(TT.playerName(m, ord[0]))} last game).</p>` : ''}
+        ${overrideTeam ? `<p class="small" style="color:var(--warn);margin:6px 0 0">By rule ${esc(TT.teamName(m, nt))} should serve first.</p>` : ''}
+        ${dbl && overrideTeam ? `<div class="pick-label">Who receives first?</div><div class="pick-grid">${[nt + '-0', nt + '-1'].map((pid) => pbtn(pid, 'pick-next-receiver', pid === ord[1])).join('')}</div>` : ''}
+        <div class="btns stick"><button class="btn primary lg" data-act="next-game">${icon('play')} Start game ${gi + 2}</button></div>`;
       const pend = m.pendingPenalty[0] + m.pendingPenalty[1];
       return `<div class="overlay"><div class="ov-card">
         <div class="muted small">Game ${gi + 1} to</div>
@@ -604,7 +601,7 @@
         <div class="big num">${sc[0]}–${sc[1]}</div>
         <div class="muted">Games <b class="num" style="color:var(--text)">${won[0]}–${won[1]}</b></div>
         ${m.config.changeEnds ? `<div class="pill" style="margin-top:10px">${icon('swap')} Change ends</div>` : ''}
-        ${br && br.dur ? `<div style="margin-top:12px" class="clk cd ${br.run ? 'running' : 'paused'}" data-act="tgl-timer" data-tid="m:break">Break <b class="num" data-tv="m:break">${fmt(TT.tValue(br), true)}</b></div>` : ''}
+        ${adv() && br && br.dur ? `<div style="margin-top:12px" class="clk cd ${br.run ? 'running' : 'paused'}" data-act="tgl-timer" data-tid="m:break">Break <b class="num" data-tv="m:break">${fmt(TT.tValue(br), true)}</b></div>` : ''}
         ${pend ? `<p class="small" style="color:var(--warn)">${pend} penalty point(s) will be applied at the start of the next game.</p>` : ''}
         ${serverPick}
         <button class="btn ghost block" data-act="undo" style="margin-top:6px">${icon('undo')} Undo last point</button>
@@ -849,6 +846,7 @@
       <button data-m="summary">${icon('chart')} Match summary</button>
       ${live ? `<button data-m="retire">${icon('flag')} Retirement / walkover</button>` : ''}
       <button data-m="help">${icon('help')} How to use</button>
+      <button data-m="feedback"><span class="mi-emoji">💬</span> Send feedback</button>
       <button data-m="settings">${icon('gear')} Settings</button>
       <button data-m="home">${icon('history')} Save & leave (resume later)</button>
       <button data-m="delete" class="danger">${icon('trash')} Delete match</button>
@@ -863,6 +861,7 @@
         if (a === 'summary') { closeSheet(true); return go('match/' + m.id); }
         if (a === 'settings') return go('settings');
         if (a === 'help') { save(); location.href = 'help.html'; return; }
+        if (a === 'feedback') { closeSheet(true); return openFeedback(); }
         if (a === 'home') return go('home');
         if (a === 'retire') return openRetire(m);
         if (a === 'delete') return confirmSheet('Delete match?', 'This permanently removes the match and its history.', 'Delete', () => deleteMatch(m.id), true);
@@ -1078,32 +1077,10 @@
   function rematch(m) { setup = freshSetup(m); go('setup'); }
 
   /* ---- Gestures on score panels ---- */
-  let ptr = null;
-  app.addEventListener('pointerdown', (e) => {
-    const side = e.target.closest('.side');
-    if (!side || e.target.closest('button') || view.name !== 'board') return;
-    ptr = { side, team: +side.dataset.team, x: e.clientX, y: e.clientY };
-    side.classList.add('pressed');
-  });
-  const endPtr = (e, cancel) => {
-    if (!ptr) return;
-    const p = ptr; ptr = null;
-    p.side.classList.remove('pressed');
-    if (cancel) return;
-    const m = boardMatch(); if (!m) return;
-    const dx = e.clientX - p.x, dy = e.clientY - p.y;
-    if (db.prefs.swipe && Math.abs(dy) > 50 && Math.abs(dy) > Math.abs(dx) * 1.3) {
-      if (dy > 0) minusPoint(m, p.team); else scorePoint(m, p.team);
-    } else if (db.prefs.tapToScore && Math.hypot(dx, dy) < 14) {
-      scorePoint(m, p.team);
-    }
-  };
-  app.addEventListener('pointerup', (e) => endPtr(e));
-  app.addEventListener('pointercancel', (e) => endPtr(e, true));
-
   /* ---- Keyboard (for tablets with keyboards / desktop) ---- */
   document.addEventListener('keydown', (e) => {
-    if (view.name !== 'board' || e.target.matches('input, textarea, select')) return;
+    const tgt = (e.composedPath && e.composedPath()[0]) || e.target; // typing in the feedback form (shadow DOM) must not score
+    if (view.name !== 'board' || (tgt.matches && tgt.matches('input, textarea, select, [contenteditable]'))) return;
     const m = boardMatch(); if (!m) return;
     if (e.key === 'Escape' && sheetOpen()) return closeSheet();
     if (sheetOpen()) return;
@@ -1122,8 +1099,18 @@
     }
   });
   function doSwap(m) { m.swapped = !m.swapped; m.updatedAt = Date.now(); save(); vibrate(15); render(); }
-  function startNext(m, server) {
-    const ev = commit(m, () => TT.startNextGame(m, server));
+  function boardToss(m) {
+    const r = Math.random() < 0.5 ? 0 : 1;
+    beep(700, 0.05); beep(900, 0.05, 0.3); beep(1200, 0.12, 0.8);
+    toast('🪙 Tossing…', 800);
+    setTimeout(() => {
+      TT.setFirstServe(m, r + '-0'); save(); render();
+      toast(`${TT.teamName(m, r)} won the toss — set to serve. Tap another player if they choose to receive.`, 3600);
+    }, 900);
+  }
+  function startNext(m, server, receiver) {
+    nextPick = null;
+    const ev = commit(m, () => TT.startNextGame(m, server, receiver));
     feedback('point'); render(); handleEvents(m, ev);
   }
 
@@ -1239,11 +1226,11 @@
         ${m.status !== 'finished' ? `<button class="btn primary block" style="margin-top:14px" data-act="resume" data-id="${m.id}">${icon('play')} Resume scoring</button>` : ''}
       </div>
 
-      <div class="section-title">Games</div>
+      <div class="section-title st-row"><span>Games</span>${modeSeg()}</div>
       <div class="card"><table class="games-table"><thead><tr><th>Game</th><th style="color:${m.teams[0].color}">${esc(m.teams[0].players[0])}${TT.isDoubles(m) ? ' /…' : ''}</th><th style="color:${m.teams[1].color}">${esc(m.teams[1].players[0])}${TT.isDoubles(m) ? ' /…' : ''}</th><th>Time</th></tr></thead>
         <tbody>${games.map(({ g, i, s }) => `<tr><td>G${i + 1}</td><td class="num ${g.winner === 0 ? 'w' : ''}">${s.score[0]}</td><td class="num ${g.winner === 1 ? 'w' : ''}">${s.score[1]}</td><td class="muted small">${s.duration ? fmt(s.duration) : '–'}</td></tr>`).join('') || '<tr><td colspan="4" class="muted">No points played</td></tr>'}</tbody></table></div>
 
-      ${games.length ? `<div class="section-title">Momentum</div><div class="card">${games.map(({ i, s }) => `<div class="chart-wrap">
+      ${adv() ? '' : '<!--'}${games.length ? `<div class="section-title">Momentum</div><div class="card">${games.map(({ i, s }) => `<div class="chart-wrap">
         <div class="cl"><span>Game ${i + 1}</span><span class="num">${s.score[0]}–${s.score[1]}</span></div>${leadChart(m, s)}</div>`).join('')}
         <p class="muted small" style="margin-bottom:0">Above the line: <span style="color:${m.teams[0].color}">${esc(TT.teamName(m, 0))}</span> leads · below: <span style="color:${m.teams[1].color}">${esc(TT.teamName(m, 1))}</span></p></div>` : ''}
 
@@ -1255,12 +1242,12 @@
         ${statRow('Longest run', st.bestRun[0], st.bestRun[1], st.bestRun[0], st.bestRun[1])}
         ${statRow('Penalty points won', st.penalty[0], st.penalty[1], st.penalty[0], st.penalty[1])}
         ${statRow('Time-outs used', m.timeoutsUsed[0], m.timeoutsUsed[1], m.timeoutsUsed[0], m.timeoutsUsed[1])}
-      </div></div>
+      </div></div>${adv() ? '' : '-->'}
 
-      <div class="section-title">Cards & time-outs</div>
+      ${adv() || cards.length ? `<div class="section-title">Cards & time-outs</div>
       <div class="card">${cards.length ? `<div class="event-list">${cards.map((c) => `<div class="ev"><i class="mini-card ${c.type}"></i>
         <span><b style="color:${m.teams[c.team].color}">${esc(c.who === 'coach' ? 'Coach (' + TT.teamName(m, c.team) + ')' : (TT.isDoubles(m) && c.who !== null && c.who !== undefined ? m.teams[c.team].players[+c.who] : TT.teamName(m, c.team)))}</b> · ${TT.CARD_TYPES[c.type].label} — ${TT.CARD_TYPES[c.type].desc}</span>
-        <span class="muted small" style="margin-left:auto">G${c.game} ${c.score.join('-')}</span></div>`).join('')}</div>` : '<div class="muted">None</div>'}</div>
+        <span class="muted small" style="margin-left:auto">G${c.game} ${c.score.join('-')}</span></div>`).join('')}</div>` : '<div class="muted">None</div>'}</div>` : ''}
 
       <div class="section-title">Actions</div>
       <div class="stack">
@@ -1284,8 +1271,7 @@
       <div class="card"><div class="field" style="margin:0">${seg('theme', [['dark', 'Dark'], ['light', 'Light']], p.theme)}</div></div>
       <div class="section-title">Scoring</div>
       <div class="card">
-        ${pt('tapToScore', 'Tap side to score', 'Tap anywhere on a player\'s half to add a point')}
-        ${pt('swipe', 'Swipe gestures', 'Swipe down on a half to remove a point, up to add one')}
+        ${pt('advanced', 'Advanced features', 'Cards, time-outs, timers, expedite and detailed stats')}
         ${pt('confirmMinus', 'Confirm point removal', 'Ask before removing a point')}
         ${pt('towelHints', 'Towel break hints', 'Notify every 6 points')}
       </div>
@@ -1308,7 +1294,8 @@
       <div class="section-title">About</div>
       <div class="card small muted">TT Umpire Scoreboard works fully offline. Add it to your home screen for a full-screen app experience. Rules follow common ITTF conventions (service every 2 points, alternate at deuce, change ends, expedite after 10 minutes, card escalation).
         <div style="margin-top:14px;text-align:center"><p style="margin:0 0 10px">Made by @kipergil. If this app helps you, support its development:</p>
-        <a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Support on Ko-fi</a></div></div>
+        <div class="foot-btns"><a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Support on Ko-fi</a>
+        <button class="fb-btn" data-act="feedback">💬 Send feedback</button></div></div></div>
     </div>`;
   }
 
@@ -1337,6 +1324,13 @@
     if (act === 'sheet-close') return closeSheet();
     if (act === 'go') return go(el.dataset.to);
     if (act === 'help') { save(); location.href = 'help.html'; return; }
+    if (act === 'feedback') return openFeedback();
+    if (act === 'mode') {
+      db.prefs.advanced = el.dataset.v === undefined ? !db.prefs.advanced : el.dataset.v === '1';
+      save(); render();
+      toast(db.prefs.advanced ? 'Advanced: cards, time-outs, timers, expedite & stats on' : 'Simple view: scores and serve only', 2200);
+      return;
+    }
     if (act === 'back') return history.length > 1 ? history.back() : go('home');
     if (act === 'new-match') { setup = null; return go('setup'); }
     if (act === 'open-match') {
@@ -1362,13 +1356,6 @@
       if (act === 'step') { setupStep(el.dataset.k, +el.dataset.d); return renderSetup(); }
       if (act === 'preset') { Object.assign(setup.config, PRESETS[el.dataset.k].config); return renderSetup(); }
       if (act === 'color') { setup.teams[+el.dataset.t].color = el.dataset.c; return renderSetup(); }
-      if (act === 'first-server') {
-        setup.firstServer = el.dataset.v;
-        if (+setup.firstReceiver[0] === +el.dataset.v[0]) setup.firstReceiver = (1 - +el.dataset.v[0]) + '-0';
-        return renderSetup();
-      }
-      if (act === 'first-receiver') { setup.firstReceiver = el.dataset.v; return renderSetup(); }
-      if (act === 'toss') return doToss();
       if (act === 'start-match') return startFromSetup();
     }
     if (view.name === 'history' && act === 'set') { histState.filter = el.dataset.v; return renderHistory(); }
@@ -1394,7 +1381,12 @@
       case 'summary': return go('match/' + m.id);
       case 'more': return openMore(m);
       case 'start': commit(m, () => TT.startMatch(m)); feedback('point'); return render();
-      case 'next-game': return startNext(m, el.dataset.server);
+      case 'next-game': return startNext(m, nextPick && nextPick.id === m.id ? nextPick.server : null, nextPick && nextPick.id === m.id ? nextPick.receiver : null);
+      case 'pick-server': if (TT.setFirstServe(m, el.dataset.v)) { save(); render(); } return;
+      case 'pick-receiver': if (TT.setFirstServe(m, TT.serveInfo(m).server, el.dataset.v)) { save(); render(); } return;
+      case 'toss-board': return boardToss(m);
+      case 'pick-next-server': nextPick.server = el.dataset.v; nextPick.receiver = null; return render();
+      case 'pick-next-receiver': nextPick.receiver = el.dataset.v; return render();
       case 'share': return shareMatch(m);
       case 'rematch': return rematch(m);
       case 'export-one': return exportData([m]);
@@ -1438,7 +1430,7 @@
     const b = $('#board') || $('.page');
     if (b) { b.classList.remove('flash'); void b.offsetWidth; b.classList.add('flash'); }
     if (m && t.id === 'timeout') resumeAfterTimeout(m);
-    if (m && t.id === 'expedite' && m.status === 'playing') {
+    if (m && t.id === 'expedite' && m.status === 'playing' && adv()) {
       setTimeout(() => openExpedite(m), 400);
     }
     if (view.name === 'board') { if (!sheetOpen()) renderBoard(); else renderClockbar(m); }

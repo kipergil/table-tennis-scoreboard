@@ -9,8 +9,12 @@ A mobile-first scoreboard for table tennis umpires. It's plain HTML, CSS and Jav
 
 ## Features
 
+**Simple and Advanced view**
+- **Simple** (default) shows only names, scores, serve and big **+ / −** buttons. **Advanced** adds cards, time-outs, timers, expedite, match details, all rule options and detailed stats.
+- The toggle is on every screen (home, new match, scoreboard toolbar, match summary, settings) and is remembered.
+
 **Scoring**
-- Tap a player's half (or **+**) to add a point; swipe down or press **−** to remove the last point.
+- Big **+** and **−** buttons under each score. Only the buttons change the score: tapping a player's name or score does nothing, so stray touches can't add points.
 - Unlimited **undo / redo** (also kept across page reloads).
 - Games won, game-by-game strip, and **DEUCE / GAME POINT / MATCH POINT** banners.
 - Removing a game-winning point re-opens that game automatically.
@@ -24,12 +28,12 @@ A mobile-first scoreboard for table tennis umpires. It's plain HTML, CSS and Jav
 **Service order**
 - Automatic server indicator (ball) and serve-number dots.
 - Service alternates every point at deuce and under the expedite system.
-- **Doubles:** full rotation with a receiver (RCV) tag, choice of first server and receiver, pairs choosing their first server in later games, and the receiving-order switch at 5 points in the deciding game.
-- Coin toss.
+- **Choose the server on the scoreboard** before the match (with a coin toss) and before every later game, where the player due by the rules is preselected.
+- **Doubles (ITTF):** the receiving pair picks who receives first in game 1; in later games the serving pair picks its server and the receiver follows the rule (the player who served to them last game). Full rotation with a receiver (RCV) tag, and the receiving-order switch at 5 points in the deciding game.
 
 **Timers (multiple stopwatches)**
 - Match clock, game clock, expedite countdown (10 min), warm-up (2 min), break between games (1 min), time-out (1 min) and medical (10 min).
-- Add as many custom stopwatches or countdowns as you like, per match or on the standalone **Stopwatches** page.
+- Add as many custom stopwatches or countdowns as you like, per match or on the standalone **Timers** page (Advanced view).
 - Alarm sound, vibration and a screen flash when a countdown ends. Timers keep running across reloads.
 
 **Cards**
@@ -52,6 +56,10 @@ A mobile-first scoreboard for table tennis umpires. It's plain HTML, CSS and Jav
 - Big touch targets, layouts for portrait and landscape, dark and light themes.
 - Screen kept awake (Wake Lock), full-screen mode, haptics and sounds (each can be turned off).
 - Keyboard shortcuts: ←/→ (or A/L) add a point, Shift+arrow removes one, Z undo, Y redo, S swap ends, R count a return, Space start / next game.
+
+## Feedback
+
+Users can send ideas, problems or thanks from the home screen, **Settings → About**, the scoreboard's **More** menu and the guide. It uses the shared [feedback widget](https://github.com/kipergil/kipergil.github.io/tree/master/feedback), loaded from `kipergil.github.io` with `data-trigger="none"` (no floating button over the scoreboard). Messages go to the `feedback` collection in Directus with app name **TT Umpire Scoreboard**. The widget needs internet; offline, the app shows a short note instead and everything else keeps working. The endpoint is set in the script tag at the bottom of `index.html` and `help.html`.
 
 ## Help & support
 
