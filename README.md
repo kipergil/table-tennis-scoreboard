@@ -57,6 +57,10 @@ A mobile-first scoreboard for table tennis umpires. It's plain HTML, CSS and Jav
 - Screen kept awake (Wake Lock), full-screen mode, haptics and sounds (each can be turned off).
 - Keyboard shortcuts: ←/→ (or A/L) add a point, Shift+arrow removes one, Z undo, Y redo, S swap ends, R count a return, Space start / next game.
 
+## More table tennis tools
+
+`tools.html` introduces the other free table tennis apps and sites by @kipergil (Table Tennis Tools, TT Umpire Study, SnapScoreCard, RallyTrack, TT Bench, Masa Tenisi Türkiye, TT Venues, Table Tennis Camps, Awesome Table Tennis). It's linked from the footer menu on the home screen and the guide, Settings → About and the scoreboard's More menu. Preview images are in `icons/tools/` and cached for offline use.
+
 ## Feedback
 
 Users can send ideas, problems or thanks from the home screen, **Settings → About**, the scoreboard's **More** menu and the guide. It uses the shared [feedback widget](https://github.com/kipergil/kipergil.github.io/tree/master/feedback), loaded from `kipergil.github.io` with `data-trigger="none"` (no floating button over the scoreboard). Messages go to the `feedback` collection in Directus with app name **TT Umpire Scoreboard**. The widget needs internet; offline, the app shows a short note instead and everything else keeps working. The endpoint is set in the script tag at the bottom of `index.html` and `help.html`.
