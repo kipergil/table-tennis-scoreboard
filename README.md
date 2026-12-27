@@ -59,7 +59,7 @@ A mobile-first scoreboard for table tennis umpires. It's plain HTML, CSS and Jav
 
 ## More table tennis tools
 
-`tools.html` introduces the other free table tennis apps and sites by @kipergil (Table Tennis Tools, TT Umpire Study, SnapScoreCard, RallyTrack, TT Bench, Masa Tenisi Türkiye, TT Venues, Table Tennis Camps, Awesome Table Tennis). It's linked from the footer menu on the home screen and the guide, Settings → About and the scoreboard's More menu. Preview images are in `icons/tools/` and cached for offline use.
+`tools.html` introduces the other free table tennis apps and sites by @kipergil (Table Tennis Tools, TT Umpire Study, SnapScoreCard, TT Bench, Masa Tenisi Türkiye, TT Venues, Table Tennis Camps, Awesome Table Tennis). It's linked from the footer menu on the home screen and the guide, Settings → About and the scoreboard's More menu. Preview images are in `icons/tools/` and cached for offline use.
 
 ## Feedback
 
