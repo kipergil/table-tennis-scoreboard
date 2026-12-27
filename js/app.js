@@ -298,6 +298,9 @@
         <p class="muted small">Free, no ads, works offline. Find it useful, or have an idea?</p>
         <div class="foot-btns"><a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Buy @kipergil a coffee</a>
         <button class="fb-btn" data-act="feedback">💬 Send feedback</button></div>
+        <nav class="foot-nav" aria-label="Footer">
+          <a href="help.html">How to use</a><a href="tools.html">🏓 More table tennis tools</a><button data-act="go" data-to="settings">Settings</button>
+        </nav>
       </div>
     </div>`;
   }
@@ -847,6 +850,7 @@
       ${live ? `<button data-m="retire">${icon('flag')} Retirement / walkover</button>` : ''}
       <button data-m="help">${icon('help')} How to use</button>
       <button data-m="feedback"><span class="mi-emoji">💬</span> Send feedback</button>
+      <button data-m="tools"><span class="mi-emoji">🏓</span> More table tennis tools</button>
       <button data-m="settings">${icon('gear')} Settings</button>
       <button data-m="home">${icon('history')} Save & leave (resume later)</button>
       <button data-m="delete" class="danger">${icon('trash')} Delete match</button>
@@ -862,6 +866,7 @@
         if (a === 'settings') return go('settings');
         if (a === 'help') { save(); location.href = 'help.html'; return; }
         if (a === 'feedback') { closeSheet(true); return openFeedback(); }
+        if (a === 'tools') { save(); location.href = 'tools.html'; return; }
         if (a === 'home') return go('home');
         if (a === 'retire') return openRetire(m);
         if (a === 'delete') return confirmSheet('Delete match?', 'This permanently removes the match and its history.', 'Delete', () => deleteMatch(m.id), true);
@@ -1295,7 +1300,8 @@
       <div class="card small muted">TT Umpire Scoreboard works fully offline. Add it to your home screen for a full-screen app experience. Rules follow common ITTF conventions (service every 2 points, alternate at deuce, change ends, expedite after 10 minutes, card escalation).
         <div style="margin-top:14px;text-align:center"><p style="margin:0 0 10px">Made by @kipergil. If this app helps you, support its development:</p>
         <div class="foot-btns"><a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Support on Ko-fi</a>
-        <button class="fb-btn" data-act="feedback">💬 Send feedback</button></div></div></div>
+        <button class="fb-btn" data-act="feedback">💬 Send feedback</button></div>
+        <a class="btn block" href="tools.html" style="text-decoration:none;margin-top:12px">🏓 More table tennis tools by @kipergil</a></div></div>
     </div>`;
   }
 

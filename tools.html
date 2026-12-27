@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1020">
+  <meta name="description" content="More free table tennis apps and sites by @kipergil: umpire study, match analysis, scorecards, gear comparison, places to play and camps.">
+  <title>More table tennis tools · TT Umpire</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <script>
+    try { var p = JSON.parse(localStorage.getItem('ttsb.v1') || '{}').prefs || {}; if (p.theme === 'light') document.documentElement.setAttribute('data-theme', 'light'); } catch (e) {}
+  </script>
+  <style>
+    .tools-intro { margin: 8px 0 0; color: var(--muted); }
+    .tool-group { margin-top: 6px; }
+    .tool-grid { display: grid; gap: 12px; }
+    @media (min-width: 640px) { .tool-grid { grid-template-columns: 1fr 1fr; } }
+    .tool {
+      display: grid; grid-template-columns: 112px 1fr; text-decoration: none; color: inherit; overflow: hidden;
+      background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+      transition: transform .12s, border-color .12s;
+    }
+    .tool:hover, .tool:focus-visible { border-color: var(--accent); transform: translateY(-2px); }
+    .tool img { display: block; width: 100%; height: 100%; min-height: 112px; object-fit: cover; object-position: top center; background: var(--surface-2); }
+    .tool .tb { padding: 12px 14px; display: grid; gap: 5px; align-content: start; min-width: 0; }
+    .tool h3 { margin: 0; font-size: 16px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .tool { position: relative; }
+    .tool h3 { padding-right: 18px; }
+    .tool h3 .arrow { position: absolute; top: 12px; right: 12px; color: var(--accent); font-size: 15px; }
+    @media (max-width: 359px) { .tool { grid-template-columns: 92px 1fr; } .tool .tb { padding: 10px 12px; } }
+    .tool p { margin: 0; color: var(--muted); font-size: 13.5px; line-height: 1.45; }
+    .tool .host { font-size: 12px; color: var(--muted); opacity: .8; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tool .tag { font-size: 10.5px; font-weight: 800; letter-spacing: .06em; padding: 2px 7px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); }
+    .tool.featured { grid-template-columns: none; border-color: color-mix(in srgb, var(--accent) 50%, var(--line)); }
+    .tool.featured img { height: auto; aspect-ratio: 64 / 34; min-height: 0; }
+    .tool.featured h3 { font-size: 18px; }
+    @media (min-width: 640px) {
+      .tool { grid-template-columns: none; grid-template-rows: auto 1fr; }
+      .tool img { height: auto; aspect-ratio: 64 / 43; min-height: 0; }
+      .tool.featured { grid-template-columns: 1.1fr 1fr; grid-template-rows: none; grid-column: 1 / -1; }
+      .tool.featured img { height: 100%; aspect-ratio: auto; }
+      .tool.featured .tb { align-content: center; padding: 18px; }
+    }
+    .tool.noimg { grid-template-columns: none; grid-template-rows: none; }
+    .tools-foot { text-align: center; margin: 28px 0 8px; display: grid; gap: 12px; justify-items: center; }
+    .tools-foot p { margin: 0; color: var(--muted); font-size: 14px; }
+    .offline-note { display: none; margin-top: 10px; }
+    html.is-offline .offline-note { display: block; }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="page-head">
+    <a class="icon-btn" href="index.html" aria-label="Back to scoreboard" style="text-decoration:none"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+    <h1>More table tennis tools</h1>
+  </div>
+
+  <div class="hero">
+    <div class="ball"></div>
+    <div class="brand">BY @KIPERGIL</div>
+    <h2>Free table tennis<br>apps &amp; sites</h2>
+    <p>TT Umpire is one of a family of table tennis tools. All are free, ad-free and open source: for umpires, players, coaches and anyone looking for a place to play.</p>
+    <p class="small offline-note">You're offline. These sites open once you're back online.</p>
+  </div>
+
+  <div class="section-title">Start here</div>
+  <div class="tool-grid">
+    <a class="tool featured" href="https://table-tennis-tools.vercel.app" target="_blank" rel="noopener">
+      <img src="icons/tools/table-tennis-tools.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>Table Tennis Tools <span class="tag">ALL APPS</span><span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>The home for all my table tennis apps, from scorecards to umpiring to gear. Open source, free forever and ad-free.</p>
+        <span class="host">table-tennis-tools.vercel.app</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="section-title">Umpiring &amp; matches</div>
+  <div class="tool-grid tool-group">
+    <a class="tool" href="https://table-tennis-umpire-study.vercel.app" target="_blank" rel="noopener">
+      <img src="icons/tools/tt-umpire-study.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>TT Umpire Study <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>Learn the ITTF laws like an umpire with daily spaced-repetition flashcards, practice tests and a doubles serving-order trainer.</p>
+        <span class="host">table-tennis-umpire-study.vercel.app</span>
+      </div>
+    </a>
+    <a class="tool" href="https://www.snapscorecard.xyz/" target="_blank" rel="noopener">
+      <img src="icons/tools/snapscorecard.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>SnapScoreCard <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>Snap a photo of a table tennis, padel or pickleball scorecard to get a clean PDF, a shareable link and an Instagram-ready result card.</p>
+        <span class="host">snapscorecard.xyz</span>
+      </div>
+    </a>
+    <a class="tool" href="https://table-tennis-rally-track.vercel.app/" target="_blank" rel="noopener">
+      <img src="icons/tools/rallytrack.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>RallyTrack <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>Table tennis analysis from one phone camera: shots, speeds, landing spots, score and technique tips, all worked out on your phone.</p>
+        <span class="host">table-tennis-rally-track.vercel.app</span>
+      </div>
+    </a>
+    <a class="tool" href="https://table-tennis-bench.vercel.app" target="_blank" rel="noopener">
+      <img src="icons/tools/table-tennis-bench.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>TT Bench <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>Search, filter and compare 90+ rubbers, blades, bats, tables, balls and robots side by side on a normalised 10-point scale.</p>
+        <span class="host">table-tennis-bench.vercel.app</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="section-title">Where to play &amp; train</div>
+  <div class="tool-grid tool-group">
+    <a class="tool" href="https://masatenisi-turkiye.vercel.app/" target="_blank" rel="noopener">
+      <img src="icons/tools/masa-tenisi-turkiye.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>Masa Tenisi Türkiye <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>Where to play table tennis in Türkiye: clubs, halls, municipal venues, cafés and coaches across 81 provinces, with a map.</p>
+        <span class="host">masatenisi-turkiye.vercel.app</span>
+      </div>
+    </a>
+    <a class="tool" href="https://maps.app.goo.gl/BXR7gQ7UMRn5Qdc67" target="_blank" rel="noopener">
+      <img src="icons/tools/map-ttvenues.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>TT Venues (UK) <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>36 table tennis clubs, centres and ping-pong bars around the UK, mostly in and around London, on a shared Google Maps list.</p>
+        <span class="host">Google Maps</span>
+      </div>
+    </a>
+    <a class="tool" href="https://www.tabletenniscamps.com/" target="_blank" rel="noopener">
+      <img src="icons/tools/table-tennis-camps.jpg" alt="" loading="lazy" width="640" height="430">
+      <div class="tb">
+        <h3>Table Tennis Camps <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>A weekly-refreshed feed of table tennis camps worldwide: holiday, adult, high-performance and residential.</p>
+        <span class="host">tabletenniscamps.com</span>
+      </div>
+    </a>
+    <a class="tool noimg" href="https://awesome-table-tennis.vercel.app" target="_blank" rel="noopener">
+      <div class="tb">
+        <h3>Awesome Table Tennis <span class="arrow" aria-hidden="true">↗</span></h3>
+        <p>A curated directory of table tennis creators, pro players, courses, gear reviews, communities and places to play.</p>
+        <span class="host">awesome-table-tennis.vercel.app</span>
+      </div>
+    </a>
+  </div>
+
+  <div class="tools-foot">
+    <p>Like these tools? They're made in spare time and kept free.</p>
+    <a class="kofi" href="https://ko-fi.com/kipergil" target="_blank" rel="noopener"><span class="cup">☕</span> Support @kipergil on Ko-fi</a>
+    <a class="btn" href="index.html" style="text-decoration:none">Back to scoreboard</a>
+  </div>
+</div>
+<script>
+  function setNet() { document.documentElement.classList.toggle('is-offline', navigator.onLine === false); }
+  setNet(); addEventListener('online', setNet); addEventListener('offline', setNet);
+</script>
+</body>
+</html>

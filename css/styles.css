@@ -653,3 +653,8 @@ details.more[open] summary::before { content: "▾ "; }
   background: var(--surface-2); border: 1px solid var(--line-2); color: var(--text);
 }
 .mi-emoji { width: 22px; text-align: center; font-size: 17px; line-height: 1; }
+
+/* Footer menu */
+.foot-nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 18px; margin-top: 18px; font-size: 13.5px; }
+.foot-nav a, .foot-nav button { color: var(--muted); text-decoration: none; font-weight: 600; padding: 4px 0; }
+.foot-nav a:hover, .foot-nav button:hover { color: var(--text); }
